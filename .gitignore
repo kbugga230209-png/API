@@ -6,6 +6,11 @@
 *.lock
 sourcemap.json
 
+# Allow versioned Studio world asset exports under assets/models/
+!assets/models/
+!assets/models/*.rbxm
+!assets/models/*.rbxmx
+
 # Dependency managers
 Packages/
 DevPackages/

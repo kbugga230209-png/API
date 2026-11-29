@@ -152,6 +152,30 @@ local Constants = {
 		PoiRoot = "Deadshift_PoiRoot",
 		RigRoot = "Deadshift_RigRoot",
 		DriverSeat = "Deadshift_DriverSeat",
+		HighwaySegment = "Deadshift_HighwaySegment",
+		LootSpawn = "Deadshift_LootSpawn",
+		EnemySpawn = "Deadshift_EnemySpawn",
+		PassengerSeat = "Deadshift_PassengerSeat",
+		RigVisual = "Deadshift_RigVisual",
+		RigFuelPort = "Deadshift_RigFuelPort",
+	},
+
+	-- Canonical PhysicsService collision groups (centrally registered by server at boot)
+	COLLISION_GROUPS = {
+		WorldSolid = "DS_WorldSolid",
+		WorldDecor = "DS_WorldDecor",
+		RigVisual = "DS_RigVisual",
+		WorldMarker = "DS_WorldMarker",
+		RigChassis = "DS_RigChassis",
+		Player = "DS_Player",
+		Enemy = "DS_Enemy",
+		CarriedOrWelded = "DS_CarriedOrWelded",
+	},
+
+	-- Studio-authored asset container names (isolated from Rojo script mounts)
+	ASSET_CONTAINERS = {
+		ServerAssets = "DeadshiftAssets",
+		ClientVisualAssets = "DeadshiftVisualAssets",
 	},
 }
 
