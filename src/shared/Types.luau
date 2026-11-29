@@ -13,12 +13,7 @@
 -- Domain Identifier Unions
 -- ============================================================================
 
-export type WeatherId =
-	"Clear"
-	| "HeavyFog"
-	| "RedSandstorm"
-	| "ElectricalStorm"
-	| "AcidRain"
+export type WeatherId = "Clear" | "HeavyFog" | "RedSandstorm" | "ElectricalStorm" | "AcidRain"
 
 export type RoadHazardId =
 	"None"
@@ -37,13 +32,7 @@ export type ClassId =
 	| "Sharpshooter"
 	| "Gambler"
 
-export type EnemyId =
-	"Roadwalker"
-	| "Siphoner"
-	| "Screamer"
-	| "FalseRig"
-	| "Hitchhiker"
-	| "DustMaw"
+export type EnemyId = "Roadwalker" | "Siphoner" | "Screamer" | "FalseRig" | "Hitchhiker" | "DustMaw"
 
 export type PoiId =
 	"GasStation"
@@ -69,12 +58,7 @@ export type ContractId =
 	| "LastTransmission"
 	| "SomethingFollowingUs"
 
-export type RigFrameId =
-	"ScrapRV"
-	| "StrippedBuggy"
-	| "ArmoredBus"
-	| "CargoHauler"
-	| "Ambulance"
+export type RigFrameId = "ScrapRV" | "StrippedBuggy" | "ArmoredBus" | "CargoHauler" | "Ambulance"
 
 export type RigSlotKind =
 	"Engine"
@@ -84,22 +68,9 @@ export type RigSlotKind =
 	| "InteriorLeft"
 	| "InteriorRight"
 
-export type RigArchetypeTag =
-	"Balanced"
-	| "Tank"
-	| "Scout"
-	| "Fortress"
-	| "Support"
-	| "Loot"
+export type RigArchetypeTag = "Balanced" | "Tank" | "Scout" | "Fortress" | "Support" | "Loot"
 
-export type RunPhase =
-	"Lobby"
-	| "Briefing"
-	| "Day"
-	| "Dusk"
-	| "Night"
-	| "Extraction"
-	| "Ended"
+export type RunPhase = "Lobby" | "Briefing" | "Day" | "Dusk" | "Night" | "Extraction" | "Ended"
 
 export type RunOutcome =
 	"InProgress"

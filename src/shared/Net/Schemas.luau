@@ -202,11 +202,7 @@ local function isFiniteNumber(value: unknown): boolean
 	return type(value) == "number" and value == value and math.abs(value) < math.huge
 end
 
-local function parseBoundedInteger(
-	value: unknown,
-	minValue: number,
-	maxValue: number
-): number?
+local function parseBoundedInteger(value: unknown, minValue: number, maxValue: number): number?
 	if type(value) ~= "number" then
 		return nil
 	end
@@ -541,9 +537,7 @@ function Schemas.ValidateContractVoteRequest(payload: unknown): (boolean, Contra
 	return true, validated
 end
 
-function Schemas.ValidateExtractionVoteRequest(
-	payload: unknown
-): (boolean, ExtractionVoteRequest?)
+function Schemas.ValidateExtractionVoteRequest(payload: unknown): (boolean, ExtractionVoteRequest?)
 	local data = asValidatedObject(payload, ALLOWED_EXTRACTION_KEYS)
 	if data == nil then
 		return false, nil
