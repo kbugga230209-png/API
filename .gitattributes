@@ -1,0 +1,6 @@
+# Enforce Unix LF line endings across platforms to match stylua.toml (line_endings = "Unix")
+* text=auto eol=lf
+*.luau text eol=lf
+*.toml text eol=lf
+*.json text eol=lf
+*.md text eol=lf

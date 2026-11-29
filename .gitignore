@@ -1,0 +1,18 @@
+# Roblox / Rojo build artifacts
+*.rbxl
+*.rbxlx
+*.rbxm
+*.rbxmx
+*.lock
+sourcemap.json
+
+# Dependency managers
+Packages/
+DevPackages/
+ServerPackages/
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
