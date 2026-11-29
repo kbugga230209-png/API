@@ -4,13 +4,15 @@
 	----------------------------------------------
 	Lives strictly inside ServerScriptService and is NEVER replicated to clients.
 
-	Defines the authoritative RunContext structure, server-only SquadTelemetry,
-	deterministic RunFlags, slice ownership identifiers, and persistent profile
+	Defines the authoritative RunContext structure, lifecycle states, server-only
+	SquadTelemetry, deterministic RunFlags, slice ownership identifiers,
+	deterministic generation outputs, replication packets, and persistent profile
 	shape for ProfileStore (implemented in Milestone 7).
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Schemas = require(ReplicatedStorage.Shared.Net.Schemas)
 local Types = require(ReplicatedStorage.Shared.Types)
 
 -- ============================================================================
@@ -50,6 +52,32 @@ local SLICE_OWNERS: { [RunContextSliceName]: RunContextSliceOwner } = table.free
 })
 
 -- ============================================================================
+-- RunContext Lifecycle & Mutation Contracts
+-- ============================================================================
+
+export type RunContextLifecycle =
+	"Uninitialized"
+	| "Initializing"
+	| "Active"
+	| "Terminating"
+	| "Terminated"
+
+export type MutationErrorCode =
+	"RUN_NOT_ACTIVE"
+	| "ALREADY_INITIALIZED"
+	| "UNAUTHORIZED_SLICE_WRITER"
+	| "MANIFEST_IMMUTABLE"
+	| "INVALID_MANIFEST"
+	| "INVALID_MUTATION"
+
+export type MutationResult = {
+	Ok: boolean,
+	ErrorCode: MutationErrorCode?,
+	Message: string?,
+	Revision: number?,
+}
+
+-- ============================================================================
 -- Server-Only Telemetry & Deterministic RunFlags
 -- ============================================================================
 
@@ -81,6 +109,79 @@ export type AuthoritativeRunContext = {
 	ActiveContract: Types.ActiveContractSummary?, -- Sole writer: ObjectiveService
 	Squad: { [number]: Types.PlayerRunStatsSnapshot }, -- Sole writer: RunDirectorService
 }
+
+export type RunContextInitParams = {
+	Manifest: Types.RunManifest,
+	InitialProgress: Types.RunProgressSnapshot,
+	InitialWeather: Types.WeatherSnapshot,
+	InitialRig: Types.RigSnapshot,
+	InitialTelemetry: SquadTelemetry?,
+	InitialRunFlags: RunFlags?,
+	InitialSquad: { [number]: Types.PlayerRunStatsSnapshot }?,
+}
+
+-- ============================================================================
+-- Deterministic RunGeneratorService Contracts
+-- ============================================================================
+
+export type RunGenerationRequest = {
+	Seed: number,
+	IsWeeklyExpedition: boolean?,
+	WeeklyId: string?,
+	TargetMile: number?,
+	InitialRigLoadout: Types.RigLoadout?,
+	CustomManifest: Types.RunManifest?,
+}
+
+export type RunGenerationMetadata = {
+	GeneratorVersion: string,
+	Seed: number,
+	SeedCode: string,
+	TargetMile: number,
+	EventStreamSeed: number,
+	ContractStreamSeed: number,
+	ThreatStreamSeed: number,
+	IsWeeklyExpedition: boolean,
+	WeeklyId: string?,
+}
+
+export type RunGenerationResult = {
+	Ok: boolean,
+	Errors: { string },
+	Manifest: Types.RunManifest?,
+	Metadata: RunGenerationMetadata?,
+	InitialProgress: Types.RunProgressSnapshot?,
+	InitialWeather: Types.WeatherSnapshot?,
+	InitialRig: Types.RigSnapshot?,
+}
+
+-- ============================================================================
+-- Revisioned Replication Foundation Contracts
+-- ============================================================================
+
+export type ReplicationDeltaKind =
+	"Progress"
+	| "Weather"
+	| "Rig"
+	| "RigWelds"
+	| "Event"
+	| "Contract"
+	| "Squad"
+
+export type ReplicationDeltaPacket = {
+	Kind: ReplicationDeltaKind,
+	Revision: number,
+	RunId: string,
+	ProgressDelta: Schemas.ProgressDeltaPayload?,
+	WeatherDelta: Schemas.WeatherDeltaPayload?,
+	RigDelta: Schemas.RigDeltaPayload?,
+	RigWeldsChanged: Schemas.RigWeldsChangedPayload?,
+	EventUpdate: Schemas.EventUpdatePayload?,
+	ContractUpdate: Schemas.ContractUpdatePayload?,
+	SquadUpdate: Schemas.SquadUpdatePayload?,
+}
+
+export type ReplicationListener = (delta: ReplicationDeltaPacket) -> ()
 
 -- ============================================================================
 -- Persistent Player Profile Schema (ProfileStore — Milestone 7)
