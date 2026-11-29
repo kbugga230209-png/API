@@ -367,13 +367,23 @@ function Schemas.ValidateRigControlRequest(payload: unknown): (boolean, RigContr
 		return false, nil
 	end
 	local action = parseRigControlAction(data.Action)
-	if action == nil then
-		return false, nil
+	if action == "ToggleHeadlights" then
+		local validated: RigControlRequest = {
+			Action = "ToggleHeadlights",
+		}
+		return true, validated
+	elseif action == "ToggleHandbrake" then
+		local validated: RigControlRequest = {
+			Action = "ToggleHandbrake",
+		}
+		return true, validated
+	elseif action == "HonkHorn" then
+		local validated: RigControlRequest = {
+			Action = "HonkHorn",
+		}
+		return true, validated
 	end
-	local validated: RigControlRequest = {
-		Action = action,
-	}
-	return true, validated
+	return false, nil
 end
 
 function Schemas.ValidateRigRefuelRequest(payload: unknown): (boolean, RigRefuelRequest?)
@@ -470,12 +480,31 @@ function Schemas.ValidateInventoryActionRequest(
 	if data.WorldItemId ~= nil or slotIndex == nil then
 		return false, nil
 	end
-	local validated: InventoryActionRequest = {
-		Action = action,
-		SlotIndex = slotIndex,
-		WorldItemId = nil,
-	}
-	return true, validated
+
+	if action == "Drop" then
+		local validated: InventoryActionRequest = {
+			Action = "Drop",
+			SlotIndex = slotIndex,
+			WorldItemId = nil,
+		}
+		return true, validated
+	elseif action == "Equip" then
+		local validated: InventoryActionRequest = {
+			Action = "Equip",
+			SlotIndex = slotIndex,
+			WorldItemId = nil,
+		}
+		return true, validated
+	elseif action == "Use" then
+		local validated: InventoryActionRequest = {
+			Action = "Use",
+			SlotIndex = slotIndex,
+			WorldItemId = nil,
+		}
+		return true, validated
+	end
+
+	return false, nil
 end
 
 function Schemas.ValidateEventChoiceRequest(payload: unknown): (boolean, EventChoiceRequest?)
