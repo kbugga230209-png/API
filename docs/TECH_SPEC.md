@@ -13,12 +13,12 @@
    - `RunGeneratorService` generates a seeded `RunManifest` using `Random.new(seed)` and runs `ValidateManifest(manifest)` before world generation starts.
    - Validation enforces: valid seed, total difficulty cost within bracket budget, at most `1` `EconomyDrain` modifier (no unwinnable resource-drain stacks), guaranteed fuel POI availability in Sector 1, and valid registered asset/enum IDs.
 4. **Deterministic Server-Owned `RunFlags`:**
-   - Delayed consequences from roadside events and contracts are stored as namespaced keys inside `RunContext.RunFlags` on the server.
+   - Delayed consequences from roadside events and contracts are stored as namespaced keys (`event:*`, `contract:*`) inside `RunContext.RunFlags` on the server, with `RunDirectorService` acting as the sole authoritative writer (`EventDirectorService` and `ObjectiveService` request flag mutations through `RunDirectorService`'s typed API).
    - Consequence rolls use dedicated deterministic sub-streams (`Random.new(seed + streamOffset)`) so identical seeds + identical squad decisions reproduce identical outcomes for Weekly Expeditions and debugging.
 5. **Server-Validated Welding & Vehicle Physics:**
    - Clients send weld *requests* (`ItemInstanceId`, `TargetSurfaceId`, `LocalCFrame`).
    - The server validates payload schema, player reach (`<= 14 studs`), item carry ownership, `WeldSurface` whitelist tag, seat/door clearance (`>= 3.5 studs` from `WeldNoBuildZone`), item count cap (`<= 32`), and `CurrentWeight + item.Weight <= MaxWeight`.
-   - Welded non-armor parts set `Massless = true` and `CanCollide = false` so suspension remains stable; weight penalties apply deterministically in `RigController` acceleration/fuel math.
+   - Welded non-armor parts set `Massless = true` and `CanCollide = false` so suspension remains stable; weight penalties apply deterministically in `RigController` acceleration/fuel math, while all mutations to `RunContext.Rig` are routed exclusively through `RigBuildService`.
 6. **Optional, Non-Predatory Monetization & Idempotent Receipts:**
    - Paid products remain strictly optional (no mandatory survival purchases).
    - `MonetizationService` persists a bounded ring buffer of `ProcessedReceipts` in `ProfileStore` before returning `Enum.ProductPurchaseDecision.PurchaseGranted`.
@@ -27,17 +27,19 @@
 
 ## 2. Authoritative `RunContext` Slice Ownership Contract
 
-| `RunContext` Slice | Sole Writer (Owner) | Read-Only Consumers | Client Replication |
-| :--- | :--- | :--- | :--- |
-| `Manifest` | `RunGeneratorService` (frozen post-validation) | All services + Clients | Sent once on join (`S2C_RunSnapshot`) |
-| `Progress` | `RunDirectorService` | `HighwayGen`, `ThreatDirector`, `EventDirector`, `Objective`, Clients | `S2C_ProgressDelta` (2 Hz + phase change) |
-| `Weather` | `WeatherService` | `RigBuild`, `ThreatDirector`, Clients | `S2C_WeatherDelta` on transition |
-| `Rig` | `RigBuildService` / `RigController` | `RunDirector`, `ThreatDirector`, Clients | `S2C_RigDelta` (10 Hz) + `S2C_RigWeldsChanged` |
-| `Telemetry` | `ThreatDirectorService` | `EventDirector`, Server Diagnostics | **NEVER replicated** (diegetic cues only via `S2C_ThreatForeshadow`) |
-| `RunFlags` | `EventDirectorService` & `ObjectiveService` | `RunDirector`, `HighwayGen`, `ThreatDirector` | **NEVER replicated** |
-| `ActiveEvent` | `EventDirectorService` | `RunDirector`, Clients | `S2C_EventUpdate` |
-| `ActiveContract` | `ObjectiveService` | `RunDirector`, `HighwayGen`, Clients | `S2C_ContractUpdate` |
-| `Squad` | `RunDirectorService` | `CombatService`, `ThreatDirector`, Clients | Included in `S2C_RunSnapshot` & squad updates |
+Every slice in `RunContext` has **exactly one canonical writer**. Non-owning services and controllers MUST NOT mutate another service's slice directly; they submit requests through the slice owner's typed interface. This contract is mirrored in `src/server/Core/ServerTypes.luau` (`SLICE_OWNERS`).
+
+| `RunContext` Slice | Canonical Sole Writer | Collaborators (Request via Owner API) | Read-Only Consumers | Client Replication |
+| :--- | :--- | :--- | :--- | :--- |
+| `Manifest` | `RunGeneratorService` (frozen post-validation) | None (immutable once validated) | All services + Clients | Sent once on join (`S2C_RunSnapshot`) |
+| `Progress` | `RunDirectorService` | `HighwayGen`, `EventDirectorService`, `ObjectiveService` | `HighwayGen`, `ThreatDirector`, `EventDirector`, `Objective`, Clients | `S2C_ProgressDelta` (2 Hz + phase change) |
+| `Weather` | `WeatherService` | `RunDirectorService` (phase triggers) | `RigBuildService`, `ThreatDirector`, Clients | `S2C_WeatherDelta` on transition |
+| `Rig` | `RigBuildService` | `RigController` (fuel burn, seat/stall state, hull damage) | `RunDirector`, `ThreatDirector`, `RigController`, Clients | `S2C_RigDelta` (10 Hz) + `S2C_RigWeldsChanged` |
+| `Telemetry` | `ThreatDirectorService` | `RigBuildService`, `CombatService`, `RunDirectorService` (signal emitters) | `EventDirector`, Server Diagnostics | **NEVER replicated** (diegetic cues only via `S2C_ThreatForeshadow`) |
+| `RunFlags` | `RunDirectorService` | `EventDirectorService` (`event:*`), `ObjectiveService` (`contract:*`) | `HighwayGen`, `ThreatDirector`, `EventDirector`, `ObjectiveService` | **NEVER replicated** |
+| `ActiveEvent` | `EventDirectorService` | None | `RunDirector`, Clients | `S2C_EventUpdate` |
+| `ActiveContract` | `ObjectiveService` | None | `RunDirector`, `HighwayGen`, Clients | `S2C_ContractUpdate` |
+| `Squad` | `RunDirectorService` | `CombatService` (down/revive), `InventoryService` (carried item) | `CombatService`, `ThreatDirector`, Clients | Included in `S2C_RunSnapshot` & squad updates |
 
 ---
 

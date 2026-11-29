@@ -27,6 +27,10 @@ selene src
 
 # Check Luau formatting
 stylua --check src
+
+# Generate Rojo sourcemap and run Luau strict type analysis
+rojo sourcemap default.project.json -o sourcemap.json
+luau-lsp analyze --sourcemap=sourcemap.json src
 ```
 
 ## Project Layout

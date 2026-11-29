@@ -14,8 +14,19 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Types = require(ReplicatedStorage.Shared.Types)
 
 -- ============================================================================
--- Authoritative Slice Ownership
+-- Authoritative Slice Ownership (Exactly One Writer Per Slice)
 -- ============================================================================
+
+export type RunContextSliceName =
+	"Manifest"
+	| "Progress"
+	| "Weather"
+	| "Rig"
+	| "Telemetry"
+	| "RunFlags"
+	| "ActiveEvent"
+	| "ActiveContract"
+	| "Squad"
 
 export type RunContextSliceOwner =
 	"RunGeneratorService"
@@ -25,6 +36,18 @@ export type RunContextSliceOwner =
 	| "ThreatDirectorService"
 	| "EventDirectorService"
 	| "ObjectiveService"
+
+local SLICE_OWNERS: { [RunContextSliceName]: RunContextSliceOwner } = table.freeze({
+	Manifest = "RunGeneratorService",
+	Progress = "RunDirectorService",
+	Weather = "WeatherService",
+	Rig = "RigBuildService",
+	Telemetry = "ThreatDirectorService",
+	RunFlags = "RunDirectorService",
+	ActiveEvent = "EventDirectorService",
+	ActiveContract = "ObjectiveService",
+	Squad = "RunDirectorService",
+})
 
 -- ============================================================================
 -- Server-Only Telemetry & Deterministic RunFlags
@@ -48,15 +71,15 @@ export type RunFlags = { [string]: RunFlagValue }
 -- ============================================================================
 
 export type AuthoritativeRunContext = {
-	Manifest: Types.RunManifest, -- Owned by RunGeneratorService (frozen post-validation)
-	Progress: Types.RunProgressSnapshot, -- Owned by RunDirectorService
-	Weather: Types.WeatherSnapshot, -- Owned by WeatherService
-	Rig: Types.RigSnapshot, -- Owned by RigBuildService / RigController
-	Telemetry: SquadTelemetry, -- Owned by ThreatDirectorService (server-only)
-	RunFlags: RunFlags, -- Owned by EventDirectorService & ObjectiveService (server-only)
-	ActiveEvent: Types.ActiveEventSummary?, -- Owned by EventDirectorService
-	ActiveContract: Types.ActiveContractSummary?, -- Owned by ObjectiveService
-	Squad: { [number]: Types.PlayerRunStatsSnapshot }, -- Owned by RunDirectorService
+	Manifest: Types.RunManifest, -- Sole writer: RunGeneratorService (frozen post-validation)
+	Progress: Types.RunProgressSnapshot, -- Sole writer: RunDirectorService
+	Weather: Types.WeatherSnapshot, -- Sole writer: WeatherService
+	Rig: Types.RigSnapshot, -- Sole writer: RigBuildService (RigController calls RigBuildService)
+	Telemetry: SquadTelemetry, -- Sole writer: ThreatDirectorService (server-only)
+	RunFlags: RunFlags, -- Sole writer: RunDirectorService (server-only; namespaced flags)
+	ActiveEvent: Types.ActiveEventSummary?, -- Sole writer: EventDirectorService
+	ActiveContract: Types.ActiveContractSummary?, -- Sole writer: ObjectiveService
+	Squad: { [number]: Types.PlayerRunStatsSnapshot }, -- Sole writer: RunDirectorService
 }
 
 -- ============================================================================
@@ -84,4 +107,6 @@ export type PlayerProfileData = {
 	ProcessedReceipts: { [string]: boolean }, -- Idempotent ProcessReceipt ring buffer
 }
 
-return table.freeze({})
+return table.freeze({
+	SLICE_OWNERS = SLICE_OWNERS,
+})
