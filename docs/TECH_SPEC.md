@@ -58,7 +58,8 @@ Every slice in `RunContext` has **exactly one canonical writer**. Non-owning ser
 ├── stylua.toml                 # Canonical Luau formatting
 ├── docs/
 │   ├── GDD.md                  # Game design baseline
-│   └── TECH_SPEC.md            # Technical architecture baseline
+│   ├── TECH_SPEC.md            # Technical architecture baseline
+│   └── WORLD_ASSET_CONTRACT.md # Approved Studio World Asset Contract v1.0
 └── src/
     ├── shared/                 # -> ReplicatedStorage.Shared (NO secrets, NO server state)
     │   ├── Types.luau          # Strict Luau shared domain & snapshot types
@@ -107,7 +108,42 @@ Defined in `src/server/Core/ServerTypes.luau` (`PlayerProfileData`):
 
 ---
 
-## 7. Phased Milestone Roadmap
+## 7. World Asset Contract Reference (v1.0)
+Canonical specification: [`docs/WORLD_ASSET_CONTRACT.md`](WORLD_ASSET_CONTRACT.md).
+
+### Asset Container Split & Rojo Isolation
+- **Authoritative Server Prefabs:** `ServerStorage/DeadshiftAssets/` (`Constants.ASSET_CONTAINERS.ServerAssets`) — cloned only by server services (`HighwaySegments/`, `POIs/`, `Rigs/`, `Items/`, `Enemies/`). Kept out of `ReplicatedStorage` to save mobile client RAM and prevent client inspection of unspawned world state.
+- **Client Presentation Assets:** `ReplicatedStorage/DeadshiftVisualAssets/` (`Constants.ASSET_CONTAINERS.ClientVisualAssets`) — visual/audio presets only (`Weather/`, `RigSkins/`, `VFX/`, `Audio/`), strictly zero scripts.
+- **Rojo Protection:** `default.project.json` sets `"$ignoreUnknownInstances": true` on `ReplicatedStorage`, `ServerStorage`, `Workspace`, `Lighting`, and `StarterGui` so `rojo serve` never overwrites Studio-authored assets.
+
+### Complete Pairwise Collision Matrix (8 Canonical `DS_*` Groups + `Default`)
+All 8 groups (`Constants.COLLISION_GROUPS`) are registered centrally by the server at boot via `PhysicsService`.
+
+| Group | `DS_WorldSolid` | `DS_WorldDecor` | `DS_RigVisual` | `DS_WorldMarker` | `DS_RigChassis` | `DS_Player` | `DS_Enemy` | `DS_CarriedOrWelded` | `Default` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`DS_WorldSolid`** | no | no | no | no | **YES** | **YES** | **YES** | no | **YES** |
+| **`DS_WorldDecor`** | no | no | no | no | no | no | no | no | no |
+| **`DS_RigVisual`** | no | no | no | no | no | no | no | no | no |
+| **`DS_WorldMarker`** | no | no | no | no | no | no | no | no | no |
+| **`DS_RigChassis`** | **YES** | no | no | no | no | **YES** | **YES** | no | **YES** |
+| **`DS_Player`** | **YES** | no | no | no | **YES** | no | **YES** | no | **YES** |
+| **`DS_Enemy`** | **YES** | no | no | no | **YES** | **YES** | no | no | **YES** |
+| **`DS_CarriedOrWelded`** | no | no | no | no | no | no | no | no | no |
+| **`Default`** | **YES** | no | no | no | **YES** | **YES** | **YES** | no | **YES** |
+
+### Extraction Occupancy Rules
+- `.Touched` / `.TouchEnded` are prohibited. Server polls `ExtractionVolume` (`Deadshift_ExtractionZone`, `DS_WorldMarker`, `CanQuery = true`, `CanCollide = false`) at `2 Hz` via `Workspace:GetPartsInPart(extractionVolume, overlapParams)` with `RespectCanCollide = false`, filtering strictly to `RigRoot.ChassisRoot` and alive player `HumanoidRootPart`s.
+- A player is **authoritatively seated** iff `Humanoid.Health > 0`, `Humanoid.SeatPart` is the Rig's `DriverSeat` (`Deadshift_DriverSeat`) or a `PassengerSeats/` seat (`Deadshift_PassengerSeat`), and `seat.Occupant == Humanoid`.
+- Seated players count as **in-zone** whenever `rigInZone == true` (even if their `HumanoidRootPart` overhangs the volume edge) or `inVolume[HumanoidRootPart] == true`. Dead players (`IsAlive == false`) do not block extraction; alive on-foot/downed players must be inside the volume (or aboard the in-zone Rig). Countdown runs iff `rigInZone and aliveCount > 0 and allAlivePlayersInZone`.
+
+### Asset Persistence, Backup & Restore Workflow
+- **Source-of-Truth Split:** Git owns code/contracts (`src/**`, `docs/**`, configs) via `rojo serve`; Studio (`DEADSHIFT_World.rbxl`, backed by Roblox Cloud / Team Create) owns world/visual assets.
+- **Git Checkpoints:** Studio exports `ServerStorage/DeadshiftAssets` → `assets/models/DeadshiftAssets.rbxm` and `ReplicatedStorage/DeadshiftVisualAssets` → `assets/models/DeadshiftVisualAssets.rbxm` (allowlisted in `.gitignore` while root `*.rbxl*` and stray `*.rbxm*` stay ignored).
+- **Restore Procedure:** `rojo build -o DEADSHIFT_World.rbxl` → open in Studio → *Insert from File…* `DeadshiftAssets.rbxm` into `ServerStorage` and `DeadshiftVisualAssets.rbxm` into `ReplicatedStorage` → run `rojo serve`.
+
+---
+
+## 8. Phased Milestone Roadmap
 
 | Milestone | Scope | Verification Gate |
 | :--- | :--- | :--- |

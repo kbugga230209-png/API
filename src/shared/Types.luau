@@ -163,7 +163,7 @@ export type RigLoadout = {
 export type WeldRecord = {
 	WeldId: string,
 	ItemId: string,
-	SurfaceTag: string,
+	TargetSurfaceId: string,
 	LocalCFrame: CFrame,
 	Weight: number,
 	IsArmor: boolean,
