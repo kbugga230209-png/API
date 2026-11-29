@@ -285,6 +285,8 @@ export type PlayerRunStatsSnapshot = {
 ]]
 export type ClientRunSnapshot = {
 	ProtocolVersion: number,
+	Revision: number,
+	RunId: string,
 	Manifest: RunManifest,
 	Progress: RunProgressSnapshot,
 	Weather: WeatherSnapshot,

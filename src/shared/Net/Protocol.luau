@@ -22,9 +22,9 @@ local function deepFreeze<T>(tbl: T): T
 end
 
 local Protocol = {
-	PROTOCOL_VERSION = 1,
-	MIN_COMPATIBLE_PROTOCOL_VERSION = 1,
-	PROTOCOL_SEMVER = "1.0.0",
+	PROTOCOL_VERSION = 2,
+	MIN_COMPATIBLE_PROTOCOL_VERSION = 2,
+	PROTOCOL_SEMVER = "2.0.0",
 
 	REMOTE_FOLDER_NAME = "DeadshiftRemotes",
 
@@ -52,6 +52,7 @@ local Protocol = {
 		RigWeldsChanged = "S2C_RigWeldsChanged",
 		EventUpdate = "S2C_EventUpdate",
 		ContractUpdate = "S2C_ContractUpdate",
+		SquadUpdate = "S2C_SquadUpdate",
 		ThreatForeshadow = "S2C_ThreatForeshadow",
 		ActionRejected = "S2C_ActionRejected",
 	},

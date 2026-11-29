@@ -95,18 +95,22 @@ export type HandshakeAckPayload = {
 }
 
 export type RunSnapshotPayload = {
+	Revision: number,
 	Snapshot: Types.ClientRunSnapshot,
 }
 
 export type ProgressDeltaPayload = {
+	Revision: number,
 	Progress: Types.RunProgressSnapshot,
 }
 
 export type WeatherDeltaPayload = {
+	Revision: number,
 	Weather: Types.WeatherSnapshot,
 }
 
 export type RigDeltaPayload = {
+	Revision: number,
 	Fuel: number,
 	Hull: number,
 	CurrentWeight: number,
@@ -117,16 +121,24 @@ export type RigDeltaPayload = {
 }
 
 export type RigWeldsChangedPayload = {
+	Revision: number,
 	Welds: { Types.WeldRecord },
 	CurrentWeight: number,
 }
 
 export type EventUpdatePayload = {
+	Revision: number,
 	Event: Types.ActiveEventSummary?,
 }
 
 export type ContractUpdatePayload = {
+	Revision: number,
 	Contract: Types.ActiveContractSummary?,
+}
+
+export type SquadUpdatePayload = {
+	Revision: number,
+	Squad: { [number]: Types.PlayerRunStatsSnapshot },
 }
 
 export type ThreatCueType = "Light" | "Noise" | "Stationary" | "Spread" | "Anomaly"
