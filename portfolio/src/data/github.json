@@ -1,0 +1,232 @@
+{
+  "login": "kbugga230209-png",
+  "profileUrl": "https://github.com/kbugga230209-png",
+  "capturedAt": "2026-11-30",
+  "accountCreatedAt": "2026-03-01",
+  "publicRepos": 7,
+  "contributions": {
+    "total": 71,
+    "commits": 59,
+    "pullRequests": 4,
+    "issues": 0,
+    "reviews": 0,
+    "repositoriesCreated": 7,
+    "restricted": 0,
+    "activeDays": 12
+  },
+  "calendar": {
+    "from": "2025-11-30",
+    "to": "2026-11-30",
+    "days": [
+      {
+        "date": "2026-03-01",
+        "count": 1
+      },
+      {
+        "date": "2026-03-02",
+        "count": 19
+      },
+      {
+        "date": "2026-03-06",
+        "count": 1
+      },
+      {
+        "date": "2026-03-07",
+        "count": 16
+      },
+      {
+        "date": "2026-03-08",
+        "count": 2
+      },
+      {
+        "date": "2026-03-14",
+        "count": 1
+      },
+      {
+        "date": "2026-03-15",
+        "count": 14
+      },
+      {
+        "date": "2026-04-05",
+        "count": 2
+      },
+      {
+        "date": "2026-04-06",
+        "count": 1
+      },
+      {
+        "date": "2026-11-06",
+        "count": 1
+      },
+      {
+        "date": "2026-11-25",
+        "count": 1
+      },
+      {
+        "date": "2026-11-29",
+        "count": 12
+      }
+    ]
+  },
+  "languages": [
+    {
+      "name": "HTML",
+      "bytes": 112473
+    },
+    {
+      "name": "Luau",
+      "bytes": 32830
+    },
+    {
+      "name": "JavaScript",
+      "bytes": 22208
+    },
+    {
+      "name": "CSS",
+      "bytes": 6708
+    }
+  ],
+  "languageBytesTotal": 174219,
+  "pullRequests": [
+    {
+      "number": 4,
+      "title": "Milestone 2: Authoritative RunContext, Deterministic RunGeneratorService & Replication Foundation",
+      "state": "open",
+      "repo": "API",
+      "url": "https://github.com/kbugga230209-png/API/pull/4",
+      "createdAt": "2026-11-29",
+      "mergedAt": null
+    },
+    {
+      "number": 3,
+      "title": "docs(m1): finalize World Asset Contract v1.0 and align shared contrac…",
+      "state": "merged",
+      "repo": "API",
+      "url": "https://github.com/kbugga230209-png/API/pull/3",
+      "createdAt": "2026-11-29",
+      "mergedAt": "2026-11-29"
+    },
+    {
+      "number": 2,
+      "title": "Milestone 1: DEADSHIFT Project Foundation, Strict Types & Baseline Docs",
+      "state": "merged",
+      "repo": "API",
+      "url": "https://github.com/kbugga230209-png/API/pull/2",
+      "createdAt": "2026-11-29",
+      "mergedAt": "2026-11-29"
+    },
+    {
+      "number": 1,
+      "title": "All 7 repos audited — 6 sites rebuilt as the Heavenly Universe hub",
+      "state": "open",
+      "repo": "API",
+      "url": "https://github.com/kbugga230209-png/API/pull/1",
+      "createdAt": "2026-11-25",
+      "mergedAt": null
+    }
+  ],
+  "pages": [
+    {
+      "repo": "Heavenly-site",
+      "url": "https://kbugga230209-png.github.io/Heavenly-site/",
+      "status": "built"
+    },
+    {
+      "repo": "Heavenly-",
+      "url": "https://kbugga230209-png.github.io/Heavenly-/",
+      "status": "built"
+    },
+    {
+      "repo": "Heaven",
+      "url": "https://kbugga230209-png.github.io/Heaven/",
+      "status": "built"
+    },
+    {
+      "repo": "maxxing",
+      "url": "https://kbugga230209-png.github.io/maxxing/",
+      "status": "built"
+    },
+    {
+      "repo": "AiOutfit",
+      "url": "https://kbugga230209-png.github.io/AiOutfit/",
+      "status": "built"
+    },
+    {
+      "repo": "LegaGMe",
+      "url": "https://kbugga230209-png.github.io/LegaGMe/",
+      "status": "built"
+    }
+  ],
+  "repos": [
+    {
+      "name": "Heavenly-site",
+      "url": "https://github.com/kbugga230209-png/Heavenly-site",
+      "createdAt": "2026-03-02",
+      "pushedAt": "2026-11-25",
+      "description": "Just For Me",
+      "primaryLanguage": "HTML",
+      "pagesUrl": "https://kbugga230209-png.github.io/Heavenly-site/",
+      "isArchived": false
+    },
+    {
+      "name": "Heavenly-",
+      "url": "https://github.com/kbugga230209-png/Heavenly-",
+      "createdAt": "2026-03-02",
+      "pushedAt": "2026-11-25",
+      "description": "Me",
+      "primaryLanguage": "HTML",
+      "pagesUrl": "https://kbugga230209-png.github.io/Heavenly-/",
+      "isArchived": false
+    },
+    {
+      "name": "Heaven",
+      "url": "https://github.com/kbugga230209-png/Heaven",
+      "createdAt": "2026-03-02",
+      "pushedAt": "2026-11-25",
+      "description": "Myself",
+      "primaryLanguage": "HTML",
+      "pagesUrl": "https://kbugga230209-png.github.io/Heaven/",
+      "isArchived": false
+    },
+    {
+      "name": "maxxing",
+      "url": "https://github.com/kbugga230209-png/maxxing",
+      "createdAt": "2026-03-06",
+      "pushedAt": "2026-11-25",
+      "description": "Analyze your face and look max yourself",
+      "primaryLanguage": "HTML",
+      "pagesUrl": "https://kbugga230209-png.github.io/maxxing/",
+      "isArchived": false
+    },
+    {
+      "name": "AiOutfit",
+      "url": "https://github.com/kbugga230209-png/AiOutfit",
+      "createdAt": "2026-03-14",
+      "pushedAt": "2026-11-25",
+      "description": "Find your outfit ",
+      "primaryLanguage": "JavaScript",
+      "pagesUrl": "https://kbugga230209-png.github.io/AiOutfit/",
+      "isArchived": false
+    },
+    {
+      "name": "LegaGMe",
+      "url": "https://github.com/kbugga230209-png/LegaGMe",
+      "createdAt": "2026-04-06",
+      "pushedAt": "2026-11-25",
+      "description": null,
+      "primaryLanguage": "HTML",
+      "pagesUrl": "https://kbugga230209-png.github.io/LegaGMe/",
+      "isArchived": false
+    },
+    {
+      "name": "API",
+      "url": "https://github.com/kbugga230209-png/API",
+      "createdAt": "2026-11-06",
+      "pushedAt": "2026-11-29",
+      "description": null,
+      "primaryLanguage": "Luau",
+      "pagesUrl": null,
+      "isArchived": false
+    }
+  ]
+}

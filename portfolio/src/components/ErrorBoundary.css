@@ -1,0 +1,15 @@
+.error-screen {
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: clamp(4rem, 12vw, 8rem) var(--gutter);
+}
+
+.error-screen__title {
+  margin-top: 1rem;
+  font-size: var(--fs-2);
+}
+
+.error-screen__body {
+  margin: 1rem 0 1.75rem;
+  color: var(--text-2);
+}

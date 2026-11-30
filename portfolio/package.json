@@ -1,0 +1,27 @@
+{
+  "name": "kush-portfolio",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Personal portfolio of Kush \u2014 game systems & web developer",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 4173 --strictPort",
+    "typecheck": "tsc --noEmit",
+    "data": "node scripts/fetch-github.mjs",
+    "assets": "python3 scripts/make-assets.py",
+    "publish": "bash scripts/publish.sh"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0"
+  }
+}
