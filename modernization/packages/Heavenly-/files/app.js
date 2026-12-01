@@ -1025,7 +1025,9 @@ const REPOS = {
   aioutfit: "AiOutfit",
   legagme: "LegaGMe"
 };
-const inHub = window.location.pathname.includes("/sites/") || window.location.pathname.includes("/packages/");
+const inHub =
+  window.location.pathname.includes("/modernization/packages/") &&
+  window.location.pathname.includes("/files/");
 document.querySelectorAll("[data-xlink]").forEach((a) => {
   const k = a.getAttribute("data-xlink");
   if (k === "hub") {

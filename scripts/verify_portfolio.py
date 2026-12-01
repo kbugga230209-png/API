@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Automated verifier for DEADSHIFT Luau security/strictness + all 7 portfolio modernization packages."""
+"""Automated verifier for DEADSHIFT Luau contracts/presets + all 7 portfolio modernization packages."""
 from __future__ import annotations
 
 import json
@@ -22,13 +22,16 @@ REPOS = [
 
 WEB_PACKAGES = ["Heavenly-", "maxxing", "AiOutfit", "LegaGMe", "Heaven", "Heavenly-site"]
 
+EXPECTED_WEATHER_IDS = {"Clear", "HeavyFog", "RedSandstorm", "ElectricalStorm", "AcidRain"}
+EXPECTED_PHASES = {"Lobby", "Briefing", "Day", "Dusk", "Night", "Extraction", "Ended"}
+
 
 def fail(msg: str) -> None:
     print(f"[FAIL] {msg}", file=sys.stderr)
     sys.exit(1)
 
 
-def check_luau_sources() -> None:
+def check_luau_sources_and_atmosphere() -> None:
     src_dir = ROOT / "src"
     luau_files = sorted(src_dir.rglob("*.luau"))
     if not luau_files:
@@ -41,22 +44,39 @@ def check_luau_sources() -> None:
         if "\r\n" in text:
             fail(f"{lf.relative_to(ROOT)} contains CRLF line endings")
 
+    # Verify Rojo project JSON integrity
+    rojo_cfg = json.loads((ROOT / "default.project.json").read_text(encoding="utf-8"))
+    assert rojo_cfg["name"] == "DEADSHIFT"
+    assert rojo_cfg["tree"]["ReplicatedStorage"]["Shared"]["$path"] == "src/shared"
+    assert rojo_cfg["tree"]["ServerScriptService"]["Server"]["$path"] == "src/server"
+    assert (
+        rojo_cfg["tree"]["StarterPlayer"]["StarterPlayerScripts"]["Client"]["$path"]
+        == "src/client"
+    )
+
+    # Verify AtmospherePresets covers every RunPhase and WeatherId in Types.luau
+    atmo_text = (src_dir / "shared" / "AtmospherePresets.luau").read_text(encoding="utf-8")
+    for phase in EXPECTED_PHASES:
+        if f"\t{phase} = {{" not in atmo_text:
+            fail(f"AtmospherePresets missing RunPhase '{phase}'")
+    for weather in EXPECTED_WEATHER_IDS:
+        if f"\t{weather} = {{" not in atmo_text:
+            fail(f"AtmospherePresets missing WeatherId '{weather}'")
+
     # Ensure no server-only telemetry/secrets leak into ReplicatedStorage (src/shared)
     for shared_file in (src_dir / "shared").rglob("*.luau"):
         content = shared_file.read_text(encoding="utf-8")
+        non_comment = "\n".join(
+            line for line in content.splitlines() if not line.strip().startswith("--")
+        )
         for forbidden in ("SquadTelemetry", "ProfileStore", "ProcessedReceipts", "ServerScriptService"):
-            if forbidden in content and f"private {forbidden}" not in content:
-                # Allow doc comments mentioning architecture guardrails, forbid actual type/code references
-                non_comment = "\n".join(
-                    line for line in content.splitlines() if not line.strip().startswith("--")
-                )
-                if forbidden in non_comment and not re.search(r"--\[\[[\s\S]*?" + forbidden, content):
-                    fail(f"Forbidden server identifier '{forbidden}' in {shared_file.relative_to(ROOT)}")
+            if forbidden in non_comment and not re.search(r"--\[\[[\s\S]*?" + forbidden, content):
+                fail(f"Forbidden server identifier '{forbidden}' in {shared_file.relative_to(ROOT)}")
 
-    print(f"[OK] Verified {len(luau_files)} strict Luau modules & shared-boundary security.")
+    print(f"[OK] Verified {len(luau_files)} strict Luau modules, Rojo tree, AtmospherePresets & shared-boundary security.")
 
 
-def check_packages_and_prompts() -> None:
+def check_packages_portability_and_prompts() -> None:
     tracker = ROOT / "modernization" / "PORTFOLIO_TRACKER.md"
     if not tracker.exists():
         fail("Missing modernization/PORTFOLIO_TRACKER.md")
@@ -76,29 +96,69 @@ def check_packages_and_prompts() -> None:
                 fail(f"Missing or empty {req} in modernization/packages/{pkg}/files/")
 
         html = (files_dir / "index.html").read_text(encoding="utf-8")
+        css = (files_dir / "styles.css").read_text(encoding="utf-8")
+        js = (files_dir / "app.js").read_text(encoding="utf-8")
+
         if 'name="viewport"' not in html:
             fail(f"{pkg}/files/index.html missing responsive viewport meta tag")
+        if "@media" not in css:
+            fail(f"{pkg}/files/styles.css missing responsive @media rules")
+
+        # Verify zero placeholder markers
+        for name, body in (("index.html", html), ("styles.css", css), ("app.js", js)):
+            if re.search(r"\b(TODO|FIXME|NotImplementedError)\b", body):
+                fail(f"Placeholder marker found in {pkg}/files/{name}")
+
+        # Verify standalone portability: index.html must only reference local relative assets (styles.css, app.js, og.jpg) or https:// CDNs
+        for attr_match in re.finditer(r'(?:src|href)="([^"]+)"', html):
+            ref = attr_match.group(1)
+            if ref.startswith(("#", "https://", "data:")):
+                continue
+            if not (files_dir / ref).exists():
+                fail(f"Broken relative asset reference '{ref}' in {pkg}/files/index.html")
 
         # Syntax-check JS via node --check
         js_file = files_dir / "app.js"
-        proc = subprocess.run(["node", "--check", str(js_file)], capture_output=True, text=True)
+        proc = subprocess.run(
+            ["node", "--check", str(js_file)],
+            check=False,
+            capture_output=True,
+            text=True,
+        )
         if proc.returncode != 0:
             fail(f"JS syntax error in {js_file.relative_to(ROOT)}:\n{proc.stderr}")
 
-    # Check hub JS as well
     hub_js = ROOT / "hub" / "app.js"
-    proc = subprocess.run(["node", "--check", str(hub_js)], capture_output=True, text=True)
+    proc = subprocess.run(
+        ["node", "--check", str(hub_js)],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
     if proc.returncode != 0:
         fail(f"JS syntax error in hub/app.js:\n{proc.stderr}")
 
-    print(f"[OK] Verified all 7 prompts, 6 full web packages, and hub JS syntax via node --check.")
+    print("[OK] Verified all 7 prompts, 6 standalone web packages, asset portability & JS syntax.")
 
 
 def check_aioutfit_backend() -> None:
     ai_dir = ROOT / "modernization" / "packages" / "AiOutfit" / "files"
     sys.path.insert(0, str(ai_dir))
-    from backend.outfit_ai import build_outfit_recommendation  # type: ignore
-    from backend.product_search import build_shopping_queries  # type: ignore
+    from backend.outfit_ai import CATALOGUE, build_outfit_recommendation
+    from backend.product_search import build_shopping_queries
+
+    expected_styles = {
+        "Streetwear",
+        "Minimal",
+        "Formal",
+        "Gym",
+        "Old Money",
+        "Party",
+        "Techwear",
+        "Indo-Western",
+    }
+    if set(CATALOGUE.keys()) != expected_styles:
+        fail(f"AiOutfit backend catalogue mismatch: {set(CATALOGUE.keys())}")
 
     rec = build_outfit_recommendation(
         height_cm=180,
@@ -108,19 +168,23 @@ def check_aioutfit_backend() -> None:
         occasion="Interview",
         season="winter",
     )
-    assert rec["style"] == "Formal", "Interview override should switch Streetwear -> Formal"
-    assert int(rec["total_inr"]) > 0
+    if rec["style"] != "Formal":
+        fail("Interview override should switch Streetwear -> Formal")
+    if int(rec["total_inr"]) <= 0:
+        fail("Invalid total_inr")
     links = build_shopping_queries(rec["items"], "midrange")
-    assert len(links) == len(rec["items"])
+    if len(links) != len(rec["items"]):
+        fail("Shopping query count mismatch")
 
     cache_json = json.loads((ai_dir / "database" / "cache.json").read_text(encoding="utf-8"))
-    assert "recent_queries" in cache_json
-    print("[OK] Verified AiOutfit Python backend recommendation engine & shopping query builder.")
+    if "recent_queries" not in cache_json:
+        fail("database/cache.json missing recent_queries key")
+    print("[OK] Verified AiOutfit Python backend 8-archetype catalogue, recommendation engine & shopping links.")
 
 
 def main() -> None:
-    check_luau_sources()
-    check_packages_and_prompts()
+    check_luau_sources_and_atmosphere()
+    check_packages_portability_and_prompts()
     check_aioutfit_backend()
     print("ALL PORTFOLIO MODERNIZATION CHECKS PASSED.")
 

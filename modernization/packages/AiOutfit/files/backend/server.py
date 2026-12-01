@@ -6,7 +6,7 @@ Run locally:
 """
 from __future__ import annotations
 
-from typing import Literal, Optional
+from typing import Any, Literal
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -35,17 +35,17 @@ class OutfitRequest(BaseModel):
     style: str = Field(default="Streetwear", max_length=40)
     budget: Literal["budget", "midrange", "premium"] = "midrange"
     occasion: str = Field(default="Everyday", max_length=40)
-    season: Optional[Literal["auto", "summer", "monsoon", "winter"]] = "auto"
+    season: Literal["auto", "summer", "monsoon", "winter"] | None = "auto"
     variant: int = Field(default=0, ge=0, le=100)
 
 
 @app.get("/api/health")
-def health() -> dict:
+def health() -> dict[str, str]:
     return {"status": "ok", "service": "AiOutfit Stylist API", "version": "2.0.0"}
 
 
 @app.post("/api/recommend")
-def recommend(req: OutfitRequest) -> dict:
+def recommend(req: OutfitRequest) -> dict[str, Any]:
     rec = build_outfit_recommendation(
         height_cm=req.height_cm,
         weight_kg=req.weight_kg,
@@ -55,12 +55,12 @@ def recommend(req: OutfitRequest) -> dict:
         season=None if req.season == "auto" else req.season,
         variant=req.variant,
     )
-    rec["shopping_links"] = build_shopping_queries(rec["items"], req.budget)  # type: ignore[arg-type]
+    links = build_shopping_queries(rec["items"], req.budget)
     cache_key = f"{req.height_cm}x{req.weight_kg}:{rec['style']}:{req.budget}:{req.occasion}"
-    record_cache_entry(cache_key, rec)
-    return rec
+    record_cache_entry(cache_key, rec["total_inr"], rec["style"])
+    return {**rec, "shopping_links": links}
 
 
 @app.get("/api/cache")
-def get_recent_cache() -> dict:
+def get_recent_cache() -> dict[str, list[dict[str, Any]]]:
     return read_cache()

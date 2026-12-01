@@ -15,7 +15,7 @@ try {
   renderer = new THREE.WebGLRenderer({ canvas: bgCanvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(window.innerWidth, window.innerHeight);
-} catch (_) {
+} catch {
   renderer = null;
 }
 
@@ -193,7 +193,9 @@ const REPOS = {
   aioutfit: "AiOutfit",
   legagme: "LegaGMe"
 };
-const inHub = window.location.pathname.includes("/sites/") || window.location.pathname.includes("/packages/");
+const inHub =
+  window.location.pathname.includes("/modernization/packages/") &&
+  window.location.pathname.includes("/files/");
 document.querySelectorAll("[data-xlink]").forEach((a) => {
   const k = a.getAttribute("data-xlink");
   if (k === "hub") {

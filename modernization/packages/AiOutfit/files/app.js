@@ -288,7 +288,7 @@ let renderer = null;
 try {
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-} catch (_) {
+} catch {
   renderer = null;
 }
 
@@ -619,7 +619,7 @@ function generateOutfit(reroll = false) {
 function getLookbook() {
   try {
     return JSON.parse(window.localStorage.getItem(STORAGE_KEY) || "[]");
-  } catch (_) {
+  } catch {
     return [];
   }
 }
@@ -699,7 +699,9 @@ const REPOS = {
   aioutfit: "AiOutfit",
   legagme: "LegaGMe"
 };
-const inHub = window.location.pathname.includes("/sites/") || window.location.pathname.includes("/packages/");
+const inHub =
+  window.location.pathname.includes("/modernization/packages/") &&
+  window.location.pathname.includes("/files/");
 document.querySelectorAll("[data-xlink]").forEach((a) => {
   const k = a.getAttribute("data-xlink");
   if (k === "hub") {

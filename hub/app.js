@@ -122,7 +122,7 @@ try {
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(window.innerWidth, window.innerHeight);
-} catch (_) {
+} catch {
   renderer = null;
 }
 
@@ -220,7 +220,7 @@ function renderCards(filter = "all") {
       try {
         const res = await fetch(repo.promptPath);
         modalPre.textContent = await res.text();
-      } catch (_) {
+      } catch {
         modalPre.textContent = `See modernization/packages/${repo.slug}/PROMPT.md in workspace.`;
       }
     });

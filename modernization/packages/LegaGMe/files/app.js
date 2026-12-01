@@ -33,7 +33,7 @@ function todayKey() {
 function loadWorkouts() {
   try {
     return JSON.parse(window.localStorage.getItem(WORKOUT_STORE_KEY) || "{}");
-  } catch (_) {
+  } catch {
     return {};
   }
 }
@@ -46,7 +46,7 @@ function loadLegacy() {
   try {
     const raw = window.localStorage.getItem(LEGACY_STORE_KEY);
     return raw ? JSON.parse(raw) : structuredClone(SEED_LEGACY);
-  } catch (_) {
+  } catch {
     return structuredClone(SEED_LEGACY);
   }
 }
@@ -169,7 +169,7 @@ async function parseWorkoutInput(rawText) {
         }
       ];
     }
-  } catch (_) {
+  } catch {
     // Graceful local fallback
   }
   return clauses.map(parseSingleClause);
@@ -181,7 +181,7 @@ let renderer = null;
 try {
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-} catch (_) {
+} catch {
   renderer = null;
 }
 
@@ -529,7 +529,7 @@ const tabs = [
   ["tabHistoryBtn", "viewHistory"],
   ["tabLegacyBtn", "viewLegacy"]
 ];
-tabs.forEach(([btnId, viewId]) => {
+tabs.forEach(([btnId]) => {
   document.getElementById(btnId).addEventListener("click", () => {
     tabs.forEach(([b, v]) => {
       document.getElementById(b).setAttribute("aria-selected", String(b === btnId));
@@ -584,7 +584,7 @@ document.getElementById("importInput").addEventListener("change", (e) => {
       if (data.workouts) saveWorkoutsMap(data.workouts);
       if (data.legacy) saveLegacy(data.legacy);
       refreshUI();
-    } catch (_) {
+    } catch {
       alert("Invalid backup JSON.");
     }
   };
@@ -600,7 +600,9 @@ const REPOS = {
   aioutfit: "AiOutfit",
   legagme: "LegaGMe"
 };
-const inHub = window.location.pathname.includes("/sites/") || window.location.pathname.includes("/packages/");
+const inHub =
+  window.location.pathname.includes("/modernization/packages/") &&
+  window.location.pathname.includes("/files/");
 document.querySelectorAll("[data-xlink]").forEach((a) => {
   const k = a.getAttribute("data-xlink");
   if (k === "hub") {

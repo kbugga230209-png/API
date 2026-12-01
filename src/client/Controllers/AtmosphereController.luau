@@ -89,8 +89,9 @@ local function applyBlendedEnvironment(instant: boolean)
 	local weatherProf = AtmospherePresets.WEATHER_PROFILES[activeWeather]
 	local clampedIntensity = math.clamp(activeIntensity, 0, 1)
 
+	local nightBonus = if activePhase == "Night" then 0.08 else 0
 	local targetDensity = math.clamp(
-		0.22 + (weatherProf.Density - 0.22) * clampedIntensity + (if activePhase == "Night" then 0.08 else 0),
+		0.22 + (weatherProf.Density - 0.22) * clampedIntensity + nightBonus,
 		0,
 		0.88
 	)

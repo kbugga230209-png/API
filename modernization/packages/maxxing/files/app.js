@@ -603,7 +603,7 @@
   function loadHistory() {
     try {
       return JSON.parse(window.localStorage.getItem(STORAGE_KEY) || "[]");
-    } catch (_) {
+    } catch {
       return [];
     }
   }
@@ -971,8 +971,8 @@
     legagme: "LegaGMe"
   };
   var inHub =
-    window.location.pathname.indexOf("/sites/") > -1 ||
-    window.location.pathname.indexOf("/packages/") > -1;
+    window.location.pathname.indexOf("/modernization/packages/") > -1 &&
+    window.location.pathname.indexOf("/files/") > -1;
   document.querySelectorAll("[data-xlink]").forEach(function (a) {
     var k = a.getAttribute("data-xlink");
     if (k === "hub") {

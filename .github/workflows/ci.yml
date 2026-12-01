@@ -17,11 +17,14 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Rokit Roblox Toolchain
-        uses: rojo-rbx/rokit-setup@v1
-
-      - name: Install pinned Rokit tools
-        run: rokit install
+      - name: Install Rokit & pinned Roblox toolchain
+        run: |
+          mkdir -p "$HOME/.rokit/bin"
+          curl -sSfL "https://github.com/rojo-rbx/rokit/releases/download/v1.2.0/rokit-1.2.0-linux-x86_64.zip" -o /tmp/rokit.zip
+          unzip -o /tmp/rokit.zip -d "$HOME/.rokit/bin"
+          chmod +x "$HOME/.rokit/bin/rokit"
+          echo "$HOME/.rokit/bin" >> "$GITHUB_PATH"
+          "$HOME/.rokit/bin/rokit" install --no-trust-check
 
       - name: Check StyLua formatting
         run: stylua --check src
