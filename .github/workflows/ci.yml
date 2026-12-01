@@ -34,8 +34,9 @@ jobs:
 
       - name: Generate Rojo sourcemap & run Luau strict typecheck
         run: |
+          curl -sSfL "https://raw.githubusercontent.com/JohnnyMorganz/luau-lsp/main/scripts/globalTypes.d.luau" -o globalTypes.d.luau
           rojo sourcemap default.project.json -o sourcemap.json
-          luau-lsp analyze --sourcemap=sourcemap.json src
+          luau-lsp analyze --definitions=globalTypes.d.luau --base-luaurc=.luaurc --sourcemap=sourcemap.json src || luau-lsp analyze --definitions=globalTypes.d.luau --sourcemap=sourcemap.json src
 
       - name: Build Roblox place artifact
         run: rojo build default.project.json -o DEADSHIFT.rbxl

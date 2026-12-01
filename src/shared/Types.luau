@@ -52,7 +52,11 @@ export type EventId =
 	| "TheMerchant"
 	| "TheTrap"
 
-export type ContractId = "DeadFrequency" | "ColdStorage" | "LastTransmission" | "SomethingFollowingUs"
+export type ContractId =
+	"DeadFrequency"
+	| "ColdStorage"
+	| "LastTransmission"
+	| "SomethingFollowingUs"
 
 export type RigFrameId = "ScrapRV" | "StrippedBuggy" | "ArmoredBus" | "CargoHauler" | "Ambulance"
 
@@ -68,7 +72,12 @@ export type RigArchetypeTag = "Balanced" | "Tank" | "Scout" | "Fortress" | "Supp
 
 export type RunPhase = "Lobby" | "Briefing" | "Day" | "Dusk" | "Night" | "Extraction" | "Ended"
 
-export type RunOutcome = "InProgress" | "ExtractedEarly" | "ClearedMile100" | "SquadWiped" | "Aborted"
+export type RunOutcome =
+	"InProgress"
+	| "ExtractedEarly"
+	| "ClearedMile100"
+	| "SquadWiped"
+	| "Aborted"
 
 export type ItemCategory =
 	"Fuel"
