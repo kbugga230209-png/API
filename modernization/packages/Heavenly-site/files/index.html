@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HEAVENLY — Tactical Combat Dossier</title>
+  <meta name="description" content="Pressure. Control. Fluid Adaptation. Interactive 3D crimson vector field and spacing duel telemetry — Kush Bugga (itz_crime_9).">
+  <meta name="theme-color" content="#080a0f">
+  <meta property="og:title" content="HEAVENLY — Tactical Dossier">
+  <meta property="og:description" content="You won't lose to mechanics. You'll lose to assumption.">
+  <meta property="og:image" content="og.jpg">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23080a0f'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%23dc2626' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23f87171'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <canvas id="vectorCanvas" aria-hidden="true"></canvas>
+
+  <div class="shell">
+    <main class="dossier">
+      <div class="telemetry-strip">
+        <span>DOSSIER // CLASSIFICATION: ACTIVE</span>
+        <span id="tempoReadout">TEMPO LOCK: 99.4%</span>
+      </div>
+
+      <header class="hero">
+        <h1 class="title">HEAVENLY</h1>
+        <p class="tag">You’re already inside it.</p>
+      </header>
+
+      <div class="pillars">
+        <section class="pillar-card" aria-labelledby="h-pressure">
+          <h2 id="h-pressure">Pressure</h2>
+          <p>You won’t lose to mechanics.</p>
+          <p>You’ll lose to assumption.</p>
+          <p>He studies entry points. Every action narrows your options.</p>
+          <p>Spacing. Timing. Micro-adjustments. The outcome settles before the exchange begins.</p>
+        </section>
+
+        <section class="pillar-card" aria-labelledby="h-control">
+          <h2 id="h-control">Control</h2>
+          <p>You believe you’re adapting.</p>
+          <p>You aren’t.</p>
+          <p>The tempo fractures. Your rhythm collapses before your aim does.</p>
+          <p>This isn’t speed. It’s structural dominance.</p>
+        </section>
+
+        <section class="pillar-card" aria-labelledby="h-fluid">
+          <h2 id="h-fluid">Fluid Adaptation</h2>
+          <p>No visible adjustment. Only recalibration.</p>
+          <p>Frame by frame. You won’t see the shift — you’ll feel it.</p>
+          <p>And when you recognize it — the margin is gone.</p>
+        </section>
+      </div>
+
+      <!-- Interactive Spacing & Angle Dominance Simulator -->
+      <section class="sim-panel" aria-labelledby="simHeading">
+        <div class="sim-head">
+          <h3 id="simHeading">Tactical Entry &amp; Spacing Sandbox</h3>
+          <span style="font-size:11px;color:var(--muted)">Move cursor / touch to attempt an entry angle</span>
+        </div>
+        <canvas id="duelCanvas" aria-label="Interactive tactical spacing simulator"></canvas>
+        <p class="sim-caption" id="simCaption">Entry vector monitored — notice how Heavenly maintains optimal 140px off-axis angle dominance as you advance.</p>
+      </section>
+
+      <section class="id-section" aria-labelledby="h-identity">
+        <h2 id="h-identity">Identity</h2>
+        <div class="id-grid">
+          <div class="id-cell">
+            <span class="k">Alias</span>
+            <span class="v">Heavenly</span>
+          </div>
+          <div class="id-cell">
+            <span class="k">Real Name</span>
+            <span class="v">Kush Bugga</span>
+          </div>
+          <div class="id-cell">
+            <span class="k">Discord</span>
+            <span class="v">itz_crime_9</span>
+            <button type="button" class="mini-copy" id="copyDiscordBtn" data-copy="itz_crime_9">Copy</button>
+          </div>
+        </div>
+
+        <div class="cta-row">
+          <a class="btn" data-xlink="thatminecraft" href="#">Enter the 3D Realm</a>
+          <a class="btn ghost" data-xlink="heavenly" href="#">Read the Persona Log</a>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <a data-xlink="hub" href="#">Universe Hub</a> ·
+      <a data-xlink="maxxing" href="#">3D Analyzer</a> ·
+      <a data-xlink="aioutfit" href="#">3D AI Outfit</a> ·
+      <a data-xlink="legagme" href="#">Gym &amp; Legacy</a>
+    </footer>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

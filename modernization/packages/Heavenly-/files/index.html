@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>THATMINECRAFT — 3D Voxel Overworld &amp; Shader Realm Lobby</title>
+  <meta name="description" content="Explore the 3D Minecraft voxel overworld lobby: procedural pixel-art block textures, real-time day/night shaders, animated water, biome weather, 3D crew avatars, and the spruce leaderboard.">
+  <meta name="theme-color" content="#04070f">
+  <meta property="og:title" content="THATMINECRAFT — 3D Voxel Realm Lobby">
+  <meta property="og:description" content="Step through the Nether portal into the 3D overworld hub. Dynamic shaders, pixel textures, and the 7-player crew.">
+  <meta property="og:image" content="og.jpg">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2304070f'/%3E%3Cpath d='M32 10l18 10v20L32 50 14 40V20z' fill='%234fae2d'/%3E%3Cpath d='M32 10l18 10-18 10-18-10z' fill='%236fd44a'/%3E%3Cpath d='M32 30v20L14 40V20z' fill='%232f6817'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <!-- 3D Voxel World Viewport -->
+  <div id="viewport-wrap">
+    <canvas id="realmCanvas" aria-label="Interactive 3D Minecraft voxel overworld"></canvas>
+  </div>
+  <div class="vignette" aria-hidden="true"></div>
+  <div id="labelLayer" role="group" aria-label="Crew members in the 3D overworld"></div>
+
+  <!-- Top Telemetry & Shader Bar -->
+  <header class="topbar">
+    <div class="brand-pill">
+      <span class="brand-title">THATMINECRAFT</span>
+      <span class="seed-badge">SEED 9337 · 3D SHADER</span>
+      <button type="button" class="mc-chip hud-toggle" id="hudToggle" aria-expanded="true" aria-controls="sideDock">HUD</button>
+    </div>
+
+    <div class="shader-controls" role="toolbar" aria-label="World shader and environment controls">
+      <div class="ctrl-group" role="group" aria-label="Time of day">
+        <span class="ctrl-label">Time</span>
+        <button type="button" class="mc-chip" data-time="auto" aria-pressed="true">Cycle</button>
+        <button type="button" class="mc-chip" data-time="noon" aria-pressed="false">Noon</button>
+        <button type="button" class="mc-chip" data-time="sunset" aria-pressed="false">Sunset</button>
+        <button type="button" class="mc-chip" data-time="midnight" aria-pressed="false">Night</button>
+      </div>
+      <div class="ctrl-group" role="group" aria-label="Weather preset">
+        <span class="ctrl-label">Biome</span>
+        <button type="button" class="mc-chip" data-weather="clear" aria-pressed="true">Clear</button>
+        <button type="button" class="mc-chip" data-weather="rain" aria-pressed="false">Rain</button>
+        <button type="button" class="mc-chip" data-weather="cherry" aria-pressed="false">Cherry</button>
+      </div>
+      <button type="button" class="mc-chip" id="resetCamBtn" title="Reset 3D camera">Reset View</button>
+    </div>
+  </header>
+
+  <!-- Left Dock: Active Realm Directory + Spruce Leaderboard -->
+  <aside class="side-dock" id="sideDock" aria-label="Realm directory and leaderboard">
+    <section class="mc-panel" aria-live="polite">
+      <div class="panel-head">
+        <h2 id="sectionTitle">Player Profiles</h2>
+        <span class="seed-badge" id="fpsBadge">60 FPS</span>
+      </div>
+      <p class="section-desc" id="sectionText">Click any 3D avatar standing in the overworld or choose a name below to orbit the camera and open their loadout dossier.</p>
+      <ul class="section-bullets" id="sectionList"></ul>
+      <div class="crew-pills" id="crewPills" role="group" aria-label="Quick focus crew members"></div>
+    </section>
+
+    <section class="mc-panel" id="leaderboardPanel">
+      <div class="panel-head">
+        <h3>Realm Leaderboard</h3>
+        <span class="seed-badge">Carved Spruce</span>
+      </div>
+      <ul class="score-list" id="scoreList"></ul>
+    </section>
+  </aside>
+
+  <!-- Right / Mobile Bottom-Sheet: Player Dossier -->
+  <section id="profilePanel" class="mc-panel profile-drawer" role="dialog" aria-modal="false" aria-labelledby="profileUsername" hidden>
+    <div class="panel-head">
+      <h2 id="profileUsername">Player</h2>
+      <button type="button" class="mc-chip" id="closeProfile" aria-label="Close player profile">✕</button>
+    </div>
+    <div class="profile-grid">
+      <div class="profile-kv"><span>Real Name</span><span id="profileName">—</span></div>
+      <div class="profile-kv"><span>Server Role</span><span id="profileRole">—</span></div>
+      <div class="profile-kv"><span>Signature Gear</span><span id="profileWeapon">—</span></div>
+      <div class="profile-kv"><span>Home Biome</span><span id="profileBiome">—</span></div>
+      <div class="profile-kv"><span>Spawn Coords</span><span id="profileCoords">—</span></div>
+    </div>
+    <p class="profile-bio" id="profileDescription"></p>
+    <div class="profile-actions">
+      <button type="button" class="pixel-btn" id="focusPlayerBtn">Orbit Avatar</button>
+      <button type="button" class="pixel-btn secondary" id="nextPlayerBtn">Next Crew →</button>
+    </div>
+  </section>
+
+  <!-- Bottom Minecraft Hotbar + Cross-Universe Nav -->
+  <footer class="bottom-bar">
+    <div class="hotbar" role="toolbar" aria-label="Inventory hotbar navigation (keys 1 to 6)">
+      <button type="button" class="slot" data-section="pvp" aria-pressed="false" aria-label="1: PvP Stronghold">
+        <span class="slot-key">1</span>
+        <span class="slot-tooltip">Diamond Sword · PvP Stronghold</span>
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path fill="#38bdf8" d="M12 2h2v2h-1v1h-1v1h-1v1h-1v1H9v1H8V7h1V6h1V5h1V4h1V2z"/>
+          <path fill="#bae6fd" d="M13 2h1v1h-1V2zm-2 2h1v1h-1V4zM9 6h1v1H9V6z"/>
+          <path fill="#78350f" d="M4 9h2v1h1v2H6v-1H4V9zm-1 3h2v2H3v-2z"/>
+          <path fill="#fbbf24" d="M2 13h2v1H2v-1z"/>
+        </svg>
+      </button>
+      <button type="button" class="slot" data-section="exploration" aria-pressed="false" aria-label="2: Exploration Atlas">
+        <span class="slot-key">2</span>
+        <span class="slot-tooltip">Compass · Exploration Atlas</span>
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <rect x="4" y="3" width="8" height="10" fill="#52525b"/>
+          <rect x="3" y="4" width="10" height="8" fill="#71717a"/>
+          <rect x="5" y="5" width="6" height="6" fill="#18181b"/>
+          <rect x="7" y="5" width="2" height="3" fill="#ef4444"/>
+          <rect x="7" y="8" width="2" height="3" fill="#e4e4e7"/>
+        </svg>
+      </button>
+      <button type="button" class="slot" data-section="builders" aria-pressed="false" aria-label="3: Builder Workshop">
+        <span class="slot-key">3</span>
+        <span class="slot-tooltip">Crafting Table · Builder Workshop</span>
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <rect x="3" y="3" width="10" height="4" fill="#b45309"/>
+          <rect x="4" y="4" width="2" height="2" fill="#fde68a"/>
+          <rect x="7" y="4" width="2" height="2" fill="#78350f"/>
+          <rect x="10" y="4" width="2" height="2" fill="#fde68a"/>
+          <rect x="3" y="7" width="10" height="6" fill="#92400e"/>
+          <rect x="5" y="8" width="2" height="4" fill="#451a03"/>
+          <rect x="9" y="8" width="2" height="4" fill="#451a03"/>
+        </svg>
+      </button>
+      <button type="button" class="slot" data-section="chaos" aria-pressed="false" aria-label="4: Chaos Syndicate">
+        <span class="slot-key">4</span>
+        <span class="slot-tooltip">TNT · Chaos Syndicate</span>
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <rect x="3" y="3" width="10" height="10" fill="#dc2626"/>
+          <rect x="3" y="6" width="10" height="4" fill="#f4f4f5"/>
+          <rect x="4" y="7" width="2" height="2" fill="#09090b"/>
+          <rect x="7" y="7" width="2" height="2" fill="#09090b"/>
+          <rect x="10" y="7" width="2" height="2" fill="#09090b"/>
+        </svg>
+      </button>
+      <button type="button" class="slot" data-section="profiles" aria-pressed="true" aria-label="5: Player Profiles">
+        <span class="slot-key">5</span>
+        <span class="slot-tooltip">Enchanted Book · Crew Profiles</span>
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <rect x="3" y="3" width="10" height="10" fill="#6b21a8"/>
+          <rect x="4" y="4" width="8" height="8" fill="#9333ea"/>
+          <rect x="3" y="7" width="10" height="2" fill="#fbbf24"/>
+          <rect x="7" y="3" width="2" height="10" fill="#fbbf24"/>
+        </svg>
+      </button>
+      <button type="button" class="slot" data-section="leaderboard" aria-pressed="false" aria-label="6: Server Map &amp; Leaderboard">
+        <span class="slot-key">6</span>
+        <span class="slot-tooltip">Biome Map · Leaderboard</span>
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <rect x="3" y="3" width="10" height="10" fill="#fef3c7"/>
+          <rect x="4" y="5" width="4" height="4" fill="#4ade80"/>
+          <rect x="8" y="7" width="4" height="4" fill="#38bdf8"/>
+          <rect x="6" y="4" width="3" height="2" fill="#22c55e"/>
+        </svg>
+      </button>
+    </div>
+
+    <nav class="universe-links" aria-label="Heavenly Universe Navigation">
+      <a data-xlink="hub" href="#">Universe Hub</a>
+      <a data-xlink="heavenly" href="#">Heavenly</a>
+      <a data-xlink="heavenly-site" href="#">Dossier</a>
+      <a data-xlink="maxxing" href="#">Analyzer</a>
+      <a data-xlink="aioutfit" href="#">AI Outfit</a>
+      <a data-xlink="legagme" href="#">Gym &amp; Legacy</a>
+    </nav>
+  </footer>
+
+  <!-- Nether Portal Entry Overlay -->
+  <div class="portal-overlay" id="entryOverlay" role="dialog" aria-modal="true" aria-labelledby="portalTitle">
+    <div class="mc-panel portal-card">
+      <h1 id="portalTitle">STEP INTO THE REALM</h1>
+      <p>Seed <strong>9337</strong> is live in WebGL 3D — procedural 16×16 pixel block textures, dynamic sun/moon shadows, animated water shaders, glowing torches, and all 7 crew avatars standing in the overworld.</p>
+      <div class="controls-hint">
+        <span>Drag / Touch: Orbit 3D</span>
+        <span>Scroll / Pinch: Zoom</span>
+        <span>Keys 1–6: Hotbar</span>
+      </div>
+      <button type="button" class="pixel-btn" id="enterBtn">Enter Overworld</button>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

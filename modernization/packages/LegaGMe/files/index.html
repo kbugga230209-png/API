@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LEGAGME — Gym AI Notes &amp; Crew Legacy Suite</title>
+  <meta name="description" content="Local-first voice &amp; AI natural-language workout logger with 3D anatomical muscle volume heatmap, Epley 1RM tracking, plus the Heavenly Crew Legacy Board.">
+  <meta name="theme-color" content="#090b0e">
+  <meta property="og:title" content="LEGAGME — Gym AI Notes &amp; Legacy Board">
+  <meta property="og:description" content="Turn natural voice or text notes into structured gym logs with 3D muscle heatmaps — plus track Crew Legacy milestones.">
+  <meta property="og:image" content="og.jpg">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23090b0e'/%3E%3Cpath d='M14 26h6v12h-6zm30 0h6v12h-6zM20 30h24v4H20z' fill='%2334d399'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Navbar -->
+    <header class="navbar">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>LEGAGME · GYM AI NOTES</span>
+      </div>
+
+      <div class="nav-tabs" role="tablist" aria-label="Workspace Switcher">
+        <button type="button" class="nav-tab" id="tabGymBtn" role="tab" aria-selected="true">Gym AI Logger</button>
+        <button type="button" class="nav-tab" id="tabHistoryBtn" role="tab" aria-selected="false">Workout History</button>
+        <button type="button" class="nav-tab gold" id="tabLegacyBtn" role="tab" aria-selected="false">Crew Legacy Board</button>
+      </div>
+
+      <div class="nav-actions">
+        <button type="button" class="btn-outline" id="exportBtn">Export JSON</button>
+        <button type="button" class="btn-outline" id="importBtn">Import</button>
+        <input type="file" id="importInput" accept="application/json" hidden>
+      </div>
+    </header>
+
+    <!-- KPI Telemetry Strip -->
+    <section class="kpi-strip" aria-label="Training &amp; Legacy Summary">
+      <div class="kpi-card">
+        <div class="kpi-label">Logged Lifts</div>
+        <div class="kpi-val" id="kpiLifts">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Today's Sets</div>
+        <div class="kpi-val" id="kpiSets">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Total Tonnage</div>
+        <div class="kpi-val" id="kpiVolume">0 kg</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Crew Legacy XP</div>
+        <div class="kpi-val" id="kpiLegacy" style="color:var(--gold-hi)">0</div>
+      </div>
+    </section>
+
+    <!-- TAB 1: GYM AI NOTES + 3D MUSCLE HEATMAP RIG -->
+    <main id="viewGym">
+      <div class="gym-grid">
+        <!-- Left: Voice / Natural Language Workout Parser & Today's Feed -->
+        <div style="display:grid;gap:20px">
+          <section class="card" aria-labelledby="logHeading">
+            <div class="card-head">
+              <h2 id="logHeading">Natural-Language &amp; Voice Lift Logger</h2>
+              <button type="button" class="chip" id="apiKeyBtn">Optional OpenRouter Key</button>
+            </div>
+            <p style="font-size:13px;color:var(--muted);margin-bottom:12px">
+              Type or dictate multiple exercises naturally — sets, reps, weight (`kg`/`lb`), muscle group, and estimated 1RM are extracted automatically.
+            </p>
+
+            <form id="workoutForm">
+              <textarea
+                id="workoutInput"
+                class="note-textarea"
+                placeholder="e.g. Incline dumbbell bench press 4x10 at 30kg, Lat pulldown 3 sets of 12 reps 65kg, Barbell squat 5x5 110kg"
+              ></textarea>
+
+              <div class="quick-chips" aria-label="Sample prompts">
+                <button type="button" class="chip" data-sample="Bench press 4x8 at 80kg">Bench press 4x8 at 80kg</button>
+                <button type="button" class="chip" data-sample="Weighted pull-ups 4 sets of 10 reps 15kg">Pull-ups 4x10 +15kg</button>
+                <button type="button" class="chip" data-sample="Romanian deadlift 3x10 at 100kg">RDL 3x10 at 100kg</button>
+                <button type="button" class="chip" data-sample="Lateral raises 4x15 at 12kg">Lateral raises 4x15 12kg</button>
+              </div>
+
+              <div class="btn-row">
+                <button type="submit" class="btn-emerald" id="saveWorkoutBtn">Parse &amp; Log Session</button>
+                <button type="button" class="btn-outline" id="voiceBtn">🎙️ Voice Dictate</button>
+                <span id="parseStatus" style="font-size:12.5px;color:var(--muted)" role="status" aria-live="polite"></span>
+              </div>
+            </form>
+
+            <!-- Built-in Rest Timer -->
+            <div class="timer-box">
+              <div>
+                <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.12em;color:var(--muted)">Rest Timer</div>
+                <div class="timer-readout" id="timerDisplay">01:30</div>
+              </div>
+              <div style="display:flex;gap:6px">
+                <button type="button" class="chip" data-rest="60">60s</button>
+                <button type="button" class="chip" data-rest="90">90s</button>
+                <button type="button" class="chip" data-rest="180">3m</button>
+                <button type="button" class="btn-outline" id="timerToggleBtn">Start</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <h2>Today's Structured Log</h2>
+              <span class="tag-badge" id="todayDateBadge">Today</span>
+            </div>
+            <div class="workout-list" id="todayList"></div>
+          </section>
+        </div>
+
+        <!-- Right: 3D Anatomical Muscle Volume Heatmap Rig -->
+        <section class="card" aria-labelledby="rigHeading">
+          <div class="card-head">
+            <h2 id="rigHeading">3D Muscle Activation Heatmap</h2>
+            <span style="font-size:12px;color:var(--muted)">7-Day Set Volume</span>
+          </div>
+          <div class="rig-stage">
+            <canvas id="muscleCanvas" aria-label="3D anatomical muscle activation rig"></canvas>
+          </div>
+          <p style="font-size:12px;color:var(--muted);margin-top:10px">
+            Drag 360° to inspect front &amp; posterior chains (Chest, Back, Shoulders, Arms, Legs, Core). Muscles glow brighter emerald/gold as weekly set volume climbs.
+          </p>
+          <div class="muscle-legend" id="muscleLegend"></div>
+        </section>
+      </div>
+    </main>
+
+    <!-- TAB 2: FULL DATE-INDEXED WORKOUT HISTORY -->
+    <section id="viewHistory" hidden>
+      <div class="card">
+        <div class="card-head">
+          <h2>Permanent Local Workout Archive</h2>
+          <span style="font-size:12px;color:var(--muted)">Stored in browser localStorage</span>
+        </div>
+        <div class="workout-list" id="historyContainer"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: HEAVENLY CREW LEGACY BOARD -->
+    <section id="viewLegacy" hidden>
+      <div class="card">
+        <div class="card-head">
+          <h2 style="color:var(--gold-hi)">Heavenly Crew Legacy Board</h2>
+          <div style="display:flex;gap:8px">
+            <button type="button" class="btn-outline" id="addQuestBtn">+ New Milestone</button>
+            <button type="button" class="btn-outline" id="resetLegacyBtn">Reset Seed</button>
+          </div>
+        </div>
+        <p style="font-size:13px;color:var(--muted)">
+          Seeded from the ThatMinecraft Realm leaderboard — track crew feats and personal milestones side by side.
+        </p>
+        <div class="legacy-grid" id="legacyGrid"></div>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <p>100% Local-First Persistence · Restored Original <em>Gym AI Notes</em> + <em>Heavenly Legacy Board</em>.</p>
+      <p style="margin-top:8px">
+        <a data-xlink="hub" href="#">Universe Hub</a> ·
+        <a data-xlink="heavenly" href="#">Heavenly</a> ·
+        <a data-xlink="heavenly-site" href="#">Dossier</a> ·
+        <a data-xlink="thatminecraft" href="#">3D Realm</a> ·
+        <a data-xlink="maxxing" href="#">3D Analyzer</a> ·
+        <a data-xlink="aioutfit" href="#">3D AI Outfit</a>
+      </p>
+    </footer>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
