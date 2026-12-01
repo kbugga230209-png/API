@@ -128,7 +128,35 @@ def check_packages_portability_and_prompts() -> None:
         if proc.returncode != 0:
             fail(f"JS syntax error in {js_file.relative_to(ROOT)}:\n{proc.stderr}")
 
-    hub_js = ROOT / "hub" / "app.js"
+    hub_dir = ROOT / "hub"
+    for req in ("index.html", "styles.css", "app.js", "og.jpg"):
+        target = hub_dir / req
+        if not target.exists() or target.stat().st_size == 0:
+            fail(f"Missing or empty hub/{req}")
+
+    api_pkg_files = ROOT / "modernization" / "packages" / "API" / "files"
+    for rel in (
+        "index.html",
+        "README.md",
+        "rokit.toml",
+        ".github/workflows/ci.yml",
+        "scripts/verify_portfolio.py",
+        "src/shared/AtmospherePresets.luau",
+        "src/client/Controllers/AtmosphereController.luau",
+        "src/client/ClientBootstrap.client.luau",
+        "hub/index.html",
+        "hub/styles.css",
+        "hub/app.js",
+        "hub/og.jpg",
+    ):
+        src_p = api_pkg_files / rel
+        dst_p = ROOT / rel
+        if not src_p.exists() or not dst_p.exists():
+            fail(f"Missing API package or root file for '{rel}'")
+        if src_p.read_bytes() != dst_p.read_bytes():
+            fail(f"API package file '{rel}' differs from deployed root '{rel}'")
+
+    hub_js = hub_dir / "app.js"
     proc = subprocess.run(
         ["node", "--check", str(hub_js)],
         check=False,
@@ -138,7 +166,7 @@ def check_packages_portability_and_prompts() -> None:
     if proc.returncode != 0:
         fail(f"JS syntax error in hub/app.js:\n{proc.stderr}")
 
-    print("[OK] Verified all 7 prompts, 6 standalone web packages, asset portability & JS syntax.")
+    print("[OK] Verified all 7 prompts, API package parity, 6 standalone web packages & JS syntax.")
 
 
 def check_aioutfit_backend() -> None:

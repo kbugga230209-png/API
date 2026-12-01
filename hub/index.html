@@ -3,7 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kush Bugga — 2026 GitHub Portfolio Modernization Command Center</title>
+  <title>DEADSHIFT &amp; 2026 Portfolio Command Center — Kush Bugga</title>
+  <meta name="description" content="Interactive 3D DEADSHIFT Highway Simulator (7 RunPhases × 5 Weather States) &amp; 2026 GitHub Portfolio Modernization Command Center for kbugga230209-png.">
+  <meta property="og:title" content="DEADSHIFT &amp; 2026 Portfolio Command Center">
+  <meta property="og:description" content="Interactive 3D DEADSHIFT Highway Simulator &amp; 7-Repo Modernization Showcase.">
+  <meta property="og:image" content="og.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -21,17 +25,76 @@
 
   <div class="page">
     <header class="topbar">
-      <div class="brand">kbugga230209-png · Portfolio Modernization Hub</div>
+      <div class="brand">kbugga230209-png · DEADSHIFT &amp; Portfolio Hub</div>
       <div class="top-badges">
-        <span class="badge">7 / 7 Repos Discovered &amp; Audited</span>
-        <span class="badge">7 / 7 Modernized Builds Verified</span>
+        <span class="badge">DEADSHIFT Luau Strict CI ✓</span>
+        <span class="badge">7 / 7 Repos Audited &amp; Packaged</span>
       </div>
     </header>
 
     <section class="hero">
-      <p class="eyebrow">Full Account Modernization · December 2026</p>
-      <h1>Every Idea Preserved. Every Execution Upgraded to 2026.</h1>
-      <p>Launch and test the upgraded 3D WebGL, computer-vision, fitness, and game builds for all 7 repositories directly from this hub — or copy each repository's dedicated implementation prompt for one-click execution in its own session.</p>
+      <p class="eyebrow">kbugga230209-png/API · Authorized Modernization Build</p>
+      <h1>DEADSHIFT Highway Engine &amp; 2026 Portfolio Command Center.</h1>
+      <p>Test the interactive 3D WebGL preview of <strong>DEADSHIFT</strong>’s strict-typed Luau atmosphere &amp; rig lighting engine (<code>AtmospherePresets.luau</code> + <code>AtmosphereController.luau</code>), launch any of the 6 modernized sibling web apps, or copy their standalone session prompts.</p>
+    </section>
+
+    <!-- Interactive DEADSHIFT 3D Highway & Atmosphere Simulator -->
+    <section class="deadshift-stage" aria-labelledby="deadshiftHeading">
+      <div class="deadshift-canvas-wrap">
+        <canvas id="deadshiftCanvas" aria-label="Interactive 3D DEADSHIFT highway and weather lighting preview"></canvas>
+        <div class="deadshift-hud-top">
+          <span class="hud-chip" id="dsTelemetryChip">PHASE: NIGHT · WEATHER: CLEAR · MILE 42.8</span>
+          <span class="hud-chip" id="dsClockChip">CLOCK 01:12 · DENSITY 0.36</span>
+        </div>
+        <div class="deadshift-hint">Drag to orbit · Scroll/pinch to zoom · Toggle Rig Headlights &amp; Luau Presets</div>
+      </div>
+
+      <div class="deadshift-controls">
+        <div class="ds-header">
+          <div class="repo-type">Live Luau Preset Visualizer · src/shared/AtmospherePresets.luau</div>
+          <h2 id="deadshiftHeading">DEADSHIFT — Procedural Highway Atmosphere Lab</h2>
+          <p class="repo-desc">Every button below applies the exact RGB, fog density, exposure, wind vector, and bloom parameters defined in <code>AtmospherePresets.luau</code>.</p>
+        </div>
+
+        <div class="control-group">
+          <label class="control-label">RunPhase (<code>Types.RunPhase</code>)</label>
+          <div class="pill-row" id="phaseButtons" role="group" aria-label="Select RunPhase">
+            <button type="button" class="ctrl-pill" data-phase="Lobby" aria-pressed="false">Lobby</button>
+            <button type="button" class="ctrl-pill" data-phase="Briefing" aria-pressed="false">Briefing</button>
+            <button type="button" class="ctrl-pill" data-phase="Day" aria-pressed="false">Day</button>
+            <button type="button" class="ctrl-pill" data-phase="Dusk" aria-pressed="false">Dusk</button>
+            <button type="button" class="ctrl-pill" data-phase="Night" aria-pressed="true">Night</button>
+            <button type="button" class="ctrl-pill" data-phase="Extraction" aria-pressed="false">Extraction</button>
+            <button type="button" class="ctrl-pill" data-phase="Ended" aria-pressed="false">Ended</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label class="control-label">Weather Archetype (<code>Types.WeatherId</code>)</label>
+          <div class="pill-row" id="weatherButtons" role="group" aria-label="Select WeatherId">
+            <button type="button" class="ctrl-pill" data-weather="Clear" aria-pressed="true">Clear</button>
+            <button type="button" class="ctrl-pill" data-weather="HeavyFog" aria-pressed="false">HeavyFog</button>
+            <button type="button" class="ctrl-pill" data-weather="RedSandstorm" aria-pressed="false">RedSandstorm</button>
+            <button type="button" class="ctrl-pill" data-weather="ElectricalStorm" aria-pressed="false">ElectricalStorm</button>
+            <button type="button" class="ctrl-pill" data-weather="AcidRain" aria-pressed="false">AcidRain</button>
+          </div>
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-field">
+            <label for="intensitySlider">Weather Intensity: <strong id="intensityVal">100%</strong></label>
+            <input type="range" id="intensitySlider" min="0" max="100" value="100">
+          </div>
+          <button type="button" class="btn-launch" id="toggleHeadlightsBtn" aria-pressed="true">Rig Headlights: ON</button>
+        </div>
+
+        <div class="ds-readout-grid" id="dsReadoutGrid">
+          <div><span>ClockTime</span><strong id="roClock">1.20 h</strong></div>
+          <div><span>Brightness</span><strong id="roBright">0.35</strong></div>
+          <div><span>Fog Density</span><strong id="roDensity">0.36</strong></div>
+          <div><span>GlobalWind</span><strong id="roWind">(8, 0, 3)</strong></div>
+        </div>
+      </div>
     </section>
 
     <section class="stats-grid" aria-label="Portfolio Modernization Metrics">
@@ -40,16 +103,16 @@
         <div class="v">7 / 7</div>
       </div>
       <div class="stat-card">
-        <div class="k">3D / Shader Engines Built</div>
-        <div class="v" style="color:var(--cyan)">6 WebGL + 1 Luau</div>
+        <div class="k">DEADSHIFT Luau Modules</div>
+        <div class="v" style="color:var(--cyan)">9 --!strict</div>
       </div>
       <div class="stat-card">
-        <div class="k">External Main Branches Touched</div>
-        <div class="v" style="color:var(--emerald)">0 (Safe)</div>
+        <div class="k">Rojo + Selene + Luau-LSP</div>
+        <div class="v" style="color:var(--emerald)">Passing CI</div>
       </div>
       <div class="stat-card">
-        <div class="k">Ready-to-Run Prompts</div>
-        <div class="v" style="color:var(--gold)">7 Packages</div>
+        <div class="k">Standalone Repo Packages</div>
+        <div class="v" style="color:var(--gold)">7 Verified</div>
       </div>
     </section>
 
