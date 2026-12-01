@@ -13,6 +13,8 @@ jobs:
   verify-luau-and-portfolio:
     name: Luau Strict Type, Lint, Format & Portfolio Package Gate
     runs-on: ubuntu-latest
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -20,7 +22,9 @@ jobs:
       - name: Install Rokit & pinned Roblox toolchain
         run: |
           mkdir -p "$HOME/.rokit/bin"
-          curl -sSfL "https://github.com/rojo-rbx/rokit/releases/download/v1.2.0/rokit-1.2.0-linux-x86_64.zip" -o /tmp/rokit.zip
+          curl --retry 5 --retry-all-errors --retry-delay 2 -sSfL \
+            "https://github.com/rojo-rbx/rokit/releases/download/v1.2.0/rokit-1.2.0-linux-x86_64.zip" \
+            -o /tmp/rokit.zip
           unzip -o /tmp/rokit.zip -d "$HOME/.rokit/bin"
           chmod +x "$HOME/.rokit/bin/rokit"
           "$HOME/.rokit/bin/rokit" self-install
@@ -39,7 +43,9 @@ jobs:
 
       - name: Generate Rojo sourcemap & run Luau strict typecheck
         run: |
-          curl -sSfL "https://raw.githubusercontent.com/JohnnyMorganz/luau-lsp/main/scripts/globalTypes.d.luau" -o globalTypes.d.luau
+          curl --retry 5 --retry-all-errors --retry-delay 2 -sSfL \
+            "https://raw.githubusercontent.com/JohnnyMorganz/luau-lsp/main/scripts/globalTypes.d.luau" \
+            -o globalTypes.d.luau
           rojo sourcemap default.project.json -o sourcemap.json
           luau-lsp analyze --formatter=gnu --definitions=globalTypes.d.luau --sourcemap=sourcemap.json src
 
