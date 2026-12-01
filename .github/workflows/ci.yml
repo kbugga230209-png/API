@@ -23,11 +23,16 @@ jobs:
           curl -sSfL "https://github.com/rojo-rbx/rokit/releases/download/v1.2.0/rokit-1.2.0-linux-x86_64.zip" -o /tmp/rokit.zip
           unzip -o /tmp/rokit.zip -d "$HOME/.rokit/bin"
           chmod +x "$HOME/.rokit/bin/rokit"
+          "$HOME/.rokit/bin/rokit" self-install
           echo "$HOME/.rokit/bin" >> "$GITHUB_PATH"
           "$HOME/.rokit/bin/rokit" install --no-trust-check
 
       - name: Check StyLua formatting
-        run: stylua --check src
+        run: |
+          if ! stylua --check src; then
+            stylua --check --output-format=github src || true
+            exit 1
+          fi
 
       - name: Run Selene Luau linter
         run: selene src
@@ -36,7 +41,7 @@ jobs:
         run: |
           curl -sSfL "https://raw.githubusercontent.com/JohnnyMorganz/luau-lsp/main/scripts/globalTypes.d.luau" -o globalTypes.d.luau
           rojo sourcemap default.project.json -o sourcemap.json
-          luau-lsp analyze --definitions=globalTypes.d.luau --base-luaurc=.luaurc --sourcemap=sourcemap.json src || luau-lsp analyze --definitions=globalTypes.d.luau --sourcemap=sourcemap.json src
+          luau-lsp analyze --formatter=gnu --definitions=globalTypes.d.luau --sourcemap=sourcemap.json src
 
       - name: Build Roblox place artifact
         run: rojo build default.project.json -o DEADSHIFT.rbxl
