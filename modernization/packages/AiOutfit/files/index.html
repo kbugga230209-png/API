@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Outfit Finder — 3D Proportioned Stylist &amp; Wardrobe Engine</title>
+  <meta name="description" content="Interactive 3D proportioned outfit stylist: height, weight, style archetype, ₹ budget tier, occasion, and Indian season become a complete layered 3D look.">
+  <meta name="theme-color" content="#0c0d14">
+  <meta property="og:title" content="AI Outfit Finder — 3D Stylist Engine">
+  <meta property="og:description" content="Real-time 3D body-proportioned mannequin, 8 style archetypes, per-slot locking, and Indian-market ₹ pricing.">
+  <meta property="og:image" content="og.jpg">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230c0d14'/%3E%3Cpath d='M22 14l10 6 10-6 8 10-8 6v20H22V30l-8-6z' fill='%23ff4d6d'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      <div class="brand-wrap">
+        <h1>AI Outfit Finder</h1>
+        <p>3D body-proportioned stylist · 8 archetypes · per-slot locking · Indian ₹ tiers</p>
+      </div>
+      <span class="status-chip" id="engineStatus">3D Client Engine + Optional FastAPI Ready</span>
+    </header>
+
+    <main class="studio">
+      <!-- Left Column: Profile & Style Controls -->
+      <form class="card" id="outfitForm" novalidate>
+        <h2>Your Fit &amp; Brief</h2>
+        <div class="form-grid">
+          <div class="field">
+            <label for="height">Height (cm)</label>
+            <input type="number" id="height" min="120" max="230" value="176" inputmode="numeric">
+          </div>
+          <div class="field">
+            <label for="weight">Weight (kg)</label>
+            <input type="number" id="weight" min="35" max="180" value="70" inputmode="numeric">
+          </div>
+          <div class="field full">
+            <label for="style">Style Archetype</label>
+            <select id="style">
+              <option value="Streetwear">Streetwear</option>
+              <option value="Minimal">Minimal / Quiet Luxury</option>
+              <option value="Formal">Sharp Formal</option>
+              <option value="Gym">Performance Gym</option>
+              <option value="Old Money">Old Money Resort</option>
+              <option value="Party">Night Out / Party</option>
+              <option value="Techwear">Urban Techwear</option>
+              <option value="Indo-Western">Festive Indo-Western</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label for="budget">Budget Tier (₹)</label>
+            <select id="budget">
+              <option value="budget">Budget · Under ₹5,000</option>
+              <option value="midrange" selected>Midrange · ₹5,000 – ₹15,000</option>
+              <option value="premium">Premium · ₹15,000+</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="occasion">Occasion</label>
+            <select id="occasion">
+              <option>Everyday</option>
+              <option>College</option>
+              <option>Date</option>
+              <option>Interview</option>
+              <option>Festival</option>
+              <option>Gym</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="season">Season</label>
+            <select id="season">
+              <option value="auto" selected>Auto (Indian Calendar)</option>
+              <option value="summer">Summer</option>
+              <option value="monsoon">Monsoon</option>
+              <option value="winter">Winter</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label for="skinTone">Mannequin Undertone</label>
+            <select id="skinTone">
+              <option value="#d4a373" selected>Warm Medium</option>
+              <option value="#e6be9a">Light Neutral</option>
+              <option value="#a47148">Deep Warm</option>
+              <option value="#7f5539">Rich Espresso</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="btn-stack">
+          <button type="submit" class="btn-primary">Generate 3D Look</button>
+          <button type="button" class="btn-secondary" id="shuffleBtn">Reroll Unlocked ↻</button>
+        </div>
+      </form>
+
+      <!-- Center + Right: 3D Mannequin Stage & Outfit Breakdown -->
+      <div class="right-stack">
+        <section class="card" aria-label="3D Mannequin Preview">
+          <h2>3D Fit &amp; Palette Preview</h2>
+          <div class="mannequin-stage">
+            <span class="stage-badge" id="proportionBadge">176 cm · 70 kg · Athletic</span>
+            <canvas id="mannequinCanvas" aria-label="3D proportioned outfit mannequin"></canvas>
+            <span class="stage-hint">Drag 360° to inspect silhouette &amp; layering</span>
+          </div>
+          <div class="palette-strip" id="paletteStrip" aria-label="Color palette swatches"></div>
+        </section>
+
+        <section class="card" aria-live="polite">
+          <h2 id="lookTitle">Curated Look</h2>
+          <div class="notice-banner" id="overrideNotice" hidden></div>
+          <ul class="slot-list" id="slotList"></ul>
+
+          <div class="total-bar">
+            <div>
+              <div style="font-size:12px;color:var(--muted)">Estimated Indian Market Total</div>
+              <div class="status-chip" id="budgetBadge" style="display:inline-block;margin-top:4px">Within Tier</div>
+            </div>
+            <div class="total-amount" id="totalPrice">₹0</div>
+          </div>
+
+          <h2 style="margin-top:18px">Tailored Silhouette &amp; Styling Notes</h2>
+          <ul class="fit-notes" id="fitNotes"></ul>
+
+          <div class="btn-stack">
+            <button type="button" class="btn-secondary" id="saveLookBtn">Save to Lookbook ★</button>
+            <button type="button" class="btn-secondary" id="copyLookBtn">Copy Look</button>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Persistent Saved Lookbook -->
+    <section class="card lookbook-section" aria-labelledby="lookbookHeading">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <h2 id="lookbookHeading" style="margin:0">Saved Lookbook</h2>
+        <button type="button" class="btn-secondary" id="clearLookbookBtn">Clear All</button>
+      </div>
+      <div class="lookbook-grid" id="lookbookGrid"></div>
+    </section>
+
+    <footer class="foot">
+      <p>Standalone 3D rule &amp; proportion engine · optional FastAPI microservice included in <code>backend/</code>.</p>
+      <p style="margin-top:8px">
+        <a data-xlink="hub" href="#">Universe Hub</a> ·
+        <a data-xlink="heavenly" href="#">Heavenly</a> ·
+        <a data-xlink="heavenly-site" href="#">Dossier</a> ·
+        <a data-xlink="thatminecraft" href="#">3D Realm</a> ·
+        <a data-xlink="maxxing" href="#">3D Analyzer</a> ·
+        <a data-xlink="legagme" href="#">Gym &amp; Legacy</a>
+      </p>
+    </footer>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

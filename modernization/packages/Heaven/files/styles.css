@@ -1,0 +1,344 @@
+:root {
+  --bg: #080a10;
+  --ink: #f4f1ea;
+  --muted: rgba(244, 241, 234, 0.72);
+  --faint: rgba(244, 241, 234, 0.42);
+  --gold: #d4af37;
+  --gold-hi: #f6e7c1;
+  --line: rgba(212, 175, 55, 0.22);
+  --serif: "Cormorant Garamond", Georgia, serif;
+  --sans: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--serif);
+  line-height: 1.8;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+#haloCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 35%, transparent 35%, rgba(6, 8, 13, 0.78) 100%);
+}
+
+/* Sticky Chapter Rail */
+.hud-bar {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: rgba(10, 12, 18, 0.78);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--line);
+  font-family: var(--sans);
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.hud-bar a {
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.hud-bar a:hover,
+.hud-bar a:focus-visible {
+  color: var(--gold-hi);
+}
+
+.audio-btn {
+  background: rgba(212, 175, 55, 0.12);
+  border: 1px solid var(--line);
+  color: var(--gold-hi);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-family: var(--sans);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+main {
+  position: relative;
+  z-index: 2;
+}
+
+section {
+  padding: clamp(80px, 14vh, 140px) clamp(20px, 8vw, 80px);
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.center {
+  text-align: center;
+}
+
+.hero-sec {
+  min-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+h1 {
+  font-size: clamp(46px, 10vw, 86px);
+  font-weight: 600;
+  letter-spacing: 0.34em;
+  text-indent: 0.34em;
+  line-height: 1.08;
+  background: linear-gradient(135deg, #ffffff 0%, var(--gold-hi) 45%, var(--gold) 85%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  margin-bottom: 22px;
+}
+
+.lead {
+  font-family: var(--sans);
+  font-size: clamp(16px, 2.2vw, 20px);
+  font-weight: 300;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+  margin-bottom: 28px;
+}
+
+.id-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.copy-pill {
+  background: rgba(14, 17, 25, 0.8);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-family: var(--sans);
+  font-size: 13px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: border-color 0.2s, transform 0.15s;
+}
+
+.copy-pill:hover,
+.copy-pill:focus-visible {
+  border-color: var(--gold-hi);
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.copy-pill strong {
+  color: var(--gold-hi);
+}
+
+.divider {
+  height: 1px;
+  max-width: 760px;
+  margin: 0 auto;
+  background: linear-gradient(90deg, transparent, var(--line), transparent);
+}
+
+.label {
+  font-family: var(--sans);
+  font-size: 11.5px;
+  letter-spacing: 0.48em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 42px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.label::before {
+  content: "";
+  width: 28px;
+  height: 1px;
+  background: var(--gold);
+}
+
+.verse p {
+  font-family: var(--sans);
+  font-size: clamp(17px, 2.2vw, 21px);
+  font-weight: 300;
+  color: var(--muted);
+  margin: 20px 0;
+  transition: color 0.3s, transform 0.3s;
+}
+
+.verse p:hover {
+  color: var(--ink);
+  transform: translateX(4px);
+}
+
+/* Interactive Render-Distance Spacing Visualizer */
+.distance-widget {
+  margin-top: 38px;
+  padding: 22px;
+  border-radius: 18px;
+  background: rgba(14, 17, 26, 0.76);
+  border: 1px solid var(--line);
+  font-family: var(--sans);
+}
+
+.distance-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--gold-hi);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  margin-bottom: 12px;
+}
+
+.distance-slider {
+  width: 100%;
+  accent-color: var(--gold);
+}
+
+.distance-readout {
+  margin-top: 10px;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+/* 3D-Tilt Loadout Cards */
+.loadout-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.loadout-card {
+  background: rgba(15, 18, 28, 0.76);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 28px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  transform-style: preserve-3d;
+}
+
+.loadout-card:hover {
+  border-color: var(--gold-hi);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+}
+
+.loadout-card h2 {
+  font-size: 26px;
+  letter-spacing: 0.2em;
+  color: var(--gold-hi);
+  margin-bottom: 10px;
+}
+
+.loadout-card p {
+  font-family: var(--sans);
+  font-size: 15px;
+  font-weight: 300;
+  color: var(--muted);
+}
+
+/* Log Dossier Grid */
+.log-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  font-family: var(--sans);
+}
+
+.log-cell {
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.log-cell span {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.log-cell strong {
+  display: block;
+  margin-top: 6px;
+  font-size: 16px;
+  color: var(--gold-hi);
+}
+
+.outro h2 {
+  font-size: clamp(30px, 5vw, 46px);
+  letter-spacing: 0.14em;
+  margin-bottom: 14px;
+}
+
+.outro p {
+  font-family: var(--sans);
+  color: var(--muted);
+}
+
+.foot-nav {
+  padding: 36px 20px 56px;
+  text-align: center;
+  font-family: var(--sans);
+  font-size: 12.5px;
+  color: var(--faint);
+}
+
+.foot-nav a {
+  color: var(--gold);
+  text-decoration: none;
+  margin: 0 8px;
+}
+
+@media (max-width: 720px) {
+  .hud-bar {
+    width: calc(100vw - 24px);
+    justify-content: space-between;
+    overflow-x: auto;
+  }
+  .loadout-grid,
+  .log-grid {
+    grid-template-columns: 1fr;
+  }
+}

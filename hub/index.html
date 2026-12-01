@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kush Bugga — 2026 GitHub Portfolio Modernization Command Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <canvas id="constellationCanvas" aria-hidden="true"></canvas>
+
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">kbugga230209-png · Portfolio Modernization Hub</div>
+      <div class="top-badges">
+        <span class="badge">7 / 7 Repos Discovered &amp; Audited</span>
+        <span class="badge">7 / 7 Modernized Builds Verified</span>
+      </div>
+    </header>
+
+    <section class="hero">
+      <p class="eyebrow">Full Account Modernization · December 2026</p>
+      <h1>Every Idea Preserved. Every Execution Upgraded to 2026.</h1>
+      <p>Launch and test the upgraded 3D WebGL, computer-vision, fitness, and game builds for all 7 repositories directly from this hub — or copy each repository's dedicated implementation prompt for one-click execution in its own session.</p>
+    </section>
+
+    <section class="stats-grid" aria-label="Portfolio Modernization Metrics">
+      <div class="stat-card">
+        <div class="k">Repositories Audited</div>
+        <div class="v">7 / 7</div>
+      </div>
+      <div class="stat-card">
+        <div class="k">3D / Shader Engines Built</div>
+        <div class="v" style="color:var(--cyan)">6 WebGL + 1 Luau</div>
+      </div>
+      <div class="stat-card">
+        <div class="k">External Main Branches Touched</div>
+        <div class="v" style="color:var(--emerald)">0 (Safe)</div>
+      </div>
+      <div class="stat-card">
+        <div class="k">Ready-to-Run Prompts</div>
+        <div class="v" style="color:var(--gold)">7 Packages</div>
+      </div>
+    </section>
+
+    <div class="filter-bar" role="toolbar" aria-label="Filter repositories by category">
+      <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">All 7 Repositories</button>
+      <button type="button" class="filter-btn" data-filter="game" aria-pressed="false">3D Games &amp; Minecraft</button>
+      <button type="button" class="filter-btn" data-filter="ai" aria-pressed="false">3D AI &amp; Apps</button>
+      <button type="button" class="filter-btn" data-filter="editorial" aria-pressed="false">3D Persona &amp; Tactical Sites</button>
+    </div>
+
+    <main class="repo-grid" id="repoGrid"></main>
+  </div>
+
+  <!-- Prompt Viewer & 1-Click Copy Modal -->
+  <div class="modal-backdrop" id="promptModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 id="modalTitle" style="font-size:16px">Implementation Prompt</h2>
+        <div style="display:flex;gap:8px">
+          <button type="button" class="btn-launch" id="copyModalPromptBtn">Copy Prompt</button>
+          <button type="button" class="btn-prompt" id="closeModalBtn">Close</button>
+        </div>
+      </div>
+      <pre class="prompt-pre" id="modalPre"></pre>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

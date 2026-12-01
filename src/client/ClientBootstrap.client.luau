@@ -10,8 +10,11 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 ReplicatedStorage:WaitForChild("Shared")
 
+local AtmosphereController = require(script.Parent.Controllers.AtmosphereController)
 local Constants = require(ReplicatedStorage.Shared.Constants)
 local Protocol = require(ReplicatedStorage.Shared.Net.Protocol)
+
+AtmosphereController.Init()
 
 print(
 	string.format(

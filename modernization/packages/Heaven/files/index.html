@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HEAVENLY — You're already inside it. (IGN: LigmaFire)</title>
+  <meta name="description" content="IGN: LigmaFire · Discord: itz_crime_9. You won't see it coming. Interactive 3D celestial persona page — status, render distance, loadout, log.">
+  <meta name="theme-color" content="#080a10">
+  <meta property="og:title" content="Heavenly — You're already inside it.">
+  <meta property="og:description" content="IGN: LigmaFire | You won't see it coming.">
+  <meta property="og:image" content="og.jpg">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23080a10'/%3E%3Ccircle cx='32' cy='32' r='17' fill='none' stroke='%23d4af37' stroke-width='3.5'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23f6e7c1'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <canvas id="haloCanvas" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <nav class="hud-bar" aria-label="Chapters">
+    <a href="#status">Status</a>
+    <a href="#distance">Distance</a>
+    <a href="#loadout">Loadout</a>
+    <a href="#log">Log</a>
+    <button type="button" class="audio-btn" id="droneBtn" aria-pressed="false">Drone: Off</button>
+  </nav>
+
+  <main>
+    <section class="hero-sec center">
+      <h1>HEAVENLY</h1>
+      <p class="lead">You’re already inside it.</p>
+      <div class="id-pills">
+        <button type="button" class="copy-pill" data-copy="LigmaFire">
+          <span>IGN</span><strong>LigmaFire</strong><span>⧉</span>
+        </button>
+        <button type="button" class="copy-pill" data-copy="itz_crime_9">
+          <span>Discord</span><strong>itz_crime_9</strong><span>⧉</span>
+        </button>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <section id="status" class="verse">
+      <div class="label">STATUS</div>
+      <p>You think you understand the fight.</p>
+      <p>You don’t.</p>
+      <p>Movement feels readable.</p>
+      <p>It isn’t.</p>
+      <p>You adjust.</p>
+      <p>The illusion adjusts with you.</p>
+    </section>
+
+    <div class="divider"></div>
+
+    <section id="distance" class="verse">
+      <div class="label">RENDER DISTANCE</div>
+      <p>You won’t lose instantly.</p>
+      <p>You’ll lose certainty.</p>
+      <p>First your rhythm.</p>
+      <p>Then your spacing.</p>
+      <p>Then your confidence.</p>
+      <p>By the time you notice the shift,</p>
+      <p>you’re already reacting.</p>
+
+      <div class="distance-widget">
+        <div class="distance-head">
+          <span>Interactive Spacing Horizon</span>
+          <span id="chunkLabel">12 Chunks · Rhythm Intact</span>
+        </div>
+        <input type="range" id="chunkSlider" class="distance-slider" min="2" max="16" value="12" aria-label="Adjust render distance chunks">
+        <p class="distance-readout" id="chunkReadout">At 12 chunks, movement still looks readable — drag closer to watch spacing and certainty collapse.</p>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <section id="loadout">
+      <div class="label">LOADOUT</div>
+      <div class="loadout-grid">
+        <article class="loadout-card" data-tilt>
+          <h2>PERCEPTION</h2>
+          <p>He sees the hesitation before you feel it.</p>
+        </article>
+        <article class="loadout-card" data-tilt>
+          <h2>TIMING</h2>
+          <p>Half a second is enough.</p>
+        </article>
+        <article class="loadout-card" data-tilt>
+          <h2>POSITIONING</h2>
+          <p>You step forward. He steps sideways. You lose angle.</p>
+        </article>
+        <article class="loadout-card" data-tilt>
+          <h2>SILENCE</h2>
+          <p>No warnings. No chat. Only outcome.</p>
+        </article>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <section id="log">
+      <div class="label">LOG</div>
+      <div class="log-grid">
+        <div class="log-cell"><span>IGN</span><strong>LigmaFire</strong></div>
+        <div class="log-cell"><span>Playstyle</span><strong>Unknown</strong></div>
+        <div class="log-cell"><span>Pattern</span><strong>Untraceable</strong></div>
+        <div class="log-cell"><span>Encounters</span><strong>Unresolved</strong></div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <section class="center outro">
+      <h2>You were never ahead.</h2>
+      <p>You just hadn’t noticed yet.</p>
+    </section>
+  </main>
+
+  <footer class="foot-nav">
+    <a data-xlink="hub" href="#">Universe Hub</a> ·
+    <a data-xlink="heavenly-site" href="#">Tactical Dossier</a> ·
+    <a data-xlink="thatminecraft" href="#">Enter 3D Realm</a> ·
+    <a data-xlink="maxxing" href="#">3D Analyzer</a> ·
+    <a data-xlink="aioutfit" href="#">AI Outfit</a> ·
+    <a data-xlink="legagme" href="#">Gym &amp; Legacy</a>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

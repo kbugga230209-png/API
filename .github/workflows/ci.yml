@@ -1,0 +1,41 @@
+name: DEADSHIFT & Portfolio CI
+
+on:
+  push:
+    branches: ["main", "arena/**"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  verify-luau-and-portfolio:
+    name: Luau Strict Type, Lint, Format & Portfolio Package Gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Rokit Roblox Toolchain
+        uses: rojo-rbx/rokit-setup@v1
+
+      - name: Install pinned Rokit tools
+        run: rokit install
+
+      - name: Check StyLua formatting
+        run: stylua --check src
+
+      - name: Run Selene Luau linter
+        run: selene src
+
+      - name: Generate Rojo sourcemap & run Luau strict typecheck
+        run: |
+          rojo sourcemap default.project.json -o sourcemap.json
+          luau-lsp analyze --sourcemap=sourcemap.json src
+
+      - name: Build Roblox place artifact
+        run: rojo build default.project.json -o DEADSHIFT.rbxl
+
+      - name: Run repository security & portfolio package verifier
+        run: python3 scripts/verify_portfolio.py
