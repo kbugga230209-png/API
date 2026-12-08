@@ -1,0 +1,101 @@
+name: KStrap CI
+
+# Separate from the existing DEADSHIFT/portfolio workflow. Both must stay green;
+# this one owns everything under kstrap/ and docs/.
+
+on:
+  push:
+    branches: ["main", "arena/**"]
+    paths: ["kstrap/**", "docs/**", ".github/workflows/kstrap.yml"]
+  pull_request:
+    branches: ["main"]
+    paths: ["kstrap/**", "docs/**"]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: kstrap
+
+jobs:
+  frontend:
+    name: Frontend — typecheck, test, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: kstrap/package-lock.json
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+      - name: TypeScript strict typecheck
+        run: npm run typecheck
+      - name: Unit and contract tests
+        run: npm test
+      - name: Production build
+        run: npm run build
+      - name: Dependency audit (informational)
+        run: npm audit --audit-level=high || true
+
+  rust:
+    name: Rust — fmt, clippy, test
+    # KStrap's backend is Windows-first; clippy and tests run on the Windows target
+    # because the cfg(windows) code paths are the ones that ship.
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: kstrap/src-tauri
+      - name: Formatting
+        working-directory: kstrap/src-tauri
+        run: cargo fmt --all -- --check
+      - name: Clippy (deny warnings)
+        working-directory: kstrap/src-tauri
+        run: cargo clippy --all-targets -- -D warnings
+      - name: Tests
+        working-directory: kstrap/src-tauri
+        run: cargo test --all
+      - name: Dependency audit
+        working-directory: kstrap/src-tauri
+        run: |
+          cargo install cargo-audit --locked || true
+          cargo audit || true
+
+  security-policy:
+    name: Security policy assertions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Forbidden APIs must not appear in KStrap sources
+        run: |
+          set -e
+          # Policy S1/S2: KStrap never injects into or writes to another process.
+          if grep -rInE 'WriteProcessMemory|CreateRemoteThread|SetWindowsHookEx|QueueUserAPC|VirtualAllocEx|NtWriteVirtualMemory' \
+               --include='*.rs' kstrap/src-tauri/src; then
+            echo "::error::A forbidden process-manipulation API appeared in the source."
+            exit 1
+          fi
+          echo "No forbidden APIs found."
+      - name: Frontend must not request shell or filesystem permissions
+        run: |
+          set -e
+          if grep -rInE 'shell:allow|fs:allow|http:allow|process:allow' kstrap/src-tauri/capabilities/; then
+            echo "::error::A privileged Tauri capability was added to the webview."
+            exit 1
+          fi
+          echo "Capability set is least-privilege."
+      - name: The allowlist gate must be referenced by the graphics module
+        run: |
+          grep -q 'security::allowlist' kstrap/src-tauri/src/graphics/mod.rs || {
+            echo "::error::graphics module no longer routes through the allowlist gate"; exit 1; }
+          echo "Allowlist gate present."
+      - name: Existing repository verifier must still pass
+        working-directory: .
+        run: python3 scripts/verify_portfolio.py

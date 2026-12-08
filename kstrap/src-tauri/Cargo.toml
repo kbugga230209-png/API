@@ -1,0 +1,54 @@
+[package]
+name = "kstrap"
+version = "0.1.0"
+description = "KStrap — Roblox launcher and performance environment"
+authors = ["KStrap contributors"]
+license = "MIT"
+edition = "2021"
+rust-version = "1.77"
+
+[lib]
+name = "kstrap_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "1"
+chrono = { version = "0.4", features = ["serde"] }
+rusqlite = { version = "0.32", features = ["bundled"] }
+sha2 = "0.10"
+hex = "0.4"
+sysinfo = "0.32"
+quick-xml = "0.37"
+dirs = "5"
+tokio = { version = "1", features = ["time", "macros"] }
+
+[dev-dependencies]
+tempfile = "3"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.58", features = [
+  "Win32_Foundation",
+  "Win32_System_ProcessStatus",
+  "Win32_System_Threading",
+  "Win32_UI_WindowsAndMessaging",
+] }
+
+[target.'cfg(windows)'.build-dependencies]
+embed-resource = "2"
+
+# Release profile mirrors the discipline found in the audited ecosystem:
+# size-first, LTO, single codegen unit, symbols stripped. Cold-start and download
+# size both matter on the low-end machines this product targets.
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"
+incremental = false
